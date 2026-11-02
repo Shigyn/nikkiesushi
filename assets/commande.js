@@ -31,12 +31,25 @@
   var etat = { panier: [], infos: { mode: 'livraison' } };
   try { var lu = JSON.parse(localStorage.getItem(CLE) || 'null'); if (lu && Array.isArray(lu.panier)) etat = lu; } catch (e) {}
   etat.infos = etat.infos || { mode: 'livraison' };
+  // Rokib, 02/11 : livraison suspendue le temps de la mettre a jour, a emporter seulement.
+  var SANS_LIV = !!(CFG.livraison && CFG.livraison.suspendue);
+  if (SANS_LIV) etat.infos.mode = 'retrait';
   var garder = function () { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} };
+  // Pas d'alcool a emporter (Rokib, 02/11) : retire d'un panier deja garde.
+  function sansAlcool() {
+    if (etat.infos.mode !== 'retrait') return false;
+    var avant = etat.panier.length;
+    etat.panier = etat.panier.filter(function (l) { return !CARTE[l.id].alcool; });
+    if (etat.panier.length === avant) return false;
+    garder();
+    return true;
+  }
 
   var CARTE = null;
   var chargement = fetch(CFG.racine + 'assets/carte.json').then(function (r) { return r.json(); }).then(function (c) {
     CARTE = c;
     etat.panier = etat.panier.filter(function (l) { return CARTE[l.id]; });
+    sansAlcool();
     majBarre();
   }).catch(function () {});
 
@@ -47,6 +60,7 @@
   /* --- Ajouter ---------------------------------------------------------- */
   function ajouter(id, choix, bouton) {
     var p = CARTE[id]; if (!p) return;
+    if (p.alcool && etat.infos.mode === 'retrait') { toast('Les boissons alcoolisées ne sont pas vendues à emporter.'); return; }
     var cle = id + (choix ? '|' + choix : '');
     var l = etat.panier.filter(function (x) { return x.k === cle; })[0];
     if (l) l.qte++; else etat.panier.push({ k: cle, id: id, choix: choix || null, qte: 1 });
@@ -225,16 +239,16 @@
     }).filter(function (g) { return g.liste.length; });
   }
   function rendreInfos() {
-    titre.textContent = 'Livraison ou à emporter';
+    titre.textContent = SANS_LIV ? 'À emporter' : 'Livraison ou à emporter';
     var i = etat.infos, groupes = creneaux(i.mode);
     var options = groupes.map(function (g, gi) {
       return '<optgroup label="' + esc(g.nom) + '">' + (g.asap && gi === 0 ? '<option value="' + gi + '|asap">Dès que possible (≈ ' + delaiPanier(i.mode) + ' min)</option>' : '') +
         g.liste.map(function (t) { return '<option value="' + gi + '|' + t + '">' + esc(g.nom) + ' · ' + H.hm(t) + '</option>'; }).join('') + '</optgroup>';
     }).join('');
     corps.innerHTML = '<form class="form" data-form novalidate>' +
-      '<div class="segment" role="radiogroup" aria-label="Mode">' +
+      (SANS_LIV ? '<p class="note-delai">La livraison est suspendue quelques jours, le temps de la mettre à jour.</p>' : '<div class="segment" role="radiogroup" aria-label="Mode">' +
       '<label><input type="radio" name="mode" value="livraison"' + (i.mode === 'livraison' ? ' checked' : '') + '><span>' + ICO.scooter + 'Livraison</span></label>' +
-      '<label><input type="radio" name="mode" value="retrait"' + (i.mode === 'retrait' ? ' checked' : '') + '><span>' + ICO.sac + 'À emporter</span></label></div>' +
+      '<label><input type="radio" name="mode" value="retrait"' + (i.mode === 'retrait' ? ' checked' : '') + '><span>' + ICO.sac + 'À emporter</span></label></div>') +
       '<label class="champ"><span>Pour quand ?</span><select name="creneau" required>' + options + '</select></label>' +
       (i.mode === 'livraison' ? '<label class="champ"><span>Adresse de livraison</span><input name="adresse" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage" value="' + esc(i.adresse) + '" required></label>' +
         '<div class="deux"><label class="champ"><span>Code postal</span><input name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="' + esc(i.cp || CFG.livraison.codesPostaux[0]) + '" required></label>' +
@@ -246,7 +260,7 @@
     var sel = corps.querySelector('[name=creneau]');
     if (i.creneau && sel.querySelector('option[value="' + i.creneau + '"]')) sel.value = i.creneau;
     pied.innerHTML = totaux() + '<button type="button" class="bouton bouton-or" data-suite>Vérifier ma commande</button>';
-    corps.querySelectorAll('[name=mode]').forEach(function (r) { r.addEventListener('change', function () { lireForm(); etat.infos.mode = r.value; garder(); rendre(); }); });
+    corps.querySelectorAll('[name=mode]').forEach(function (r) { r.addEventListener('change', function () { lireForm(); etat.infos.mode = r.value; garder(); if (sansAlcool()) { toast('Bières et vin retirés : ils ne sont pas vendus à emporter.'); majBarre(); } rendre(); }); });
     if (!groupes.length) {
       var nowM = new Date().getHours() * 60 + new Date().getMinutes();
       var dim = i.mode === 'livraison' && new Date().getDay() === 0 && nowM < 900;
@@ -303,9 +317,11 @@
       etat.panier.map(function (l) { var p = CARTE[l.id]; return '<div><span>' + l.qte + ' × ' + esc(p.n) + (l.choix ? ' (' + esc(l.choix) + ')' : '') + '</span><span>' + euros(p.p * l.qte) + '</span></div>'; }).join('') + '</div></div>';
     // 'sur_place' (mise en ligne du 27/10, avant le compte Stripe) : meme ecran, sans « Payer en ligne ».
     if (CFG.paiement === 'stripe' || CFG.paiement === 'sur_place') {
-      var especes = CFG.paiement === 'sur_place' || i.reglement === 'especes';
+      // La carte en ligne commence a 30 EUR de plats (Rokib, 02/11) ; en dessous, sur place.
+      var carteOk = sousTotal() >= (CFG.carteMinimum || 0);
+      var especes = CFG.paiement === 'sur_place' || i.reglement === 'especes' || !carteOk;
       if (CFG.paiement === 'stripe') corps.insertAdjacentHTML('beforeend', '<div class="reglements" role="radiogroup" aria-label="Paiement">' +
-        '<button type="button" class="reglement' + (especes ? '' : ' actif') + '" data-reglement="ligne" role="radio" aria-checked="' + !especes + '"><b>Payer en ligne</b><small>Carte, Apple Pay, Google Pay</small></button>' +
+        '<button type="button" class="reglement' + (especes ? '' : ' actif') + '" data-reglement="ligne" role="radio" aria-checked="' + !especes + '"' + (carteOk ? '' : ' disabled') + '><b>Payer en ligne</b><small>' + (carteOk ? 'Carte, Apple Pay, Google Pay' : 'À partir de ' + euros(CFG.carteMinimum) + ' de commande') + '</small></button>' +
         '<button type="button" class="reglement' + (especes ? ' actif' : '') + '" data-reglement="especes" role="radio" aria-checked="' + especes + '"><b>Payer sur place</b><small>' + (i.mode === 'livraison' ? 'À la livraison' : 'Au comptoir, en récupérant la commande') + '</small></button></div>');
       if (especes) {
         // En especes ou par carte, au comptoir ou au livreur (Rokib, 27/10) : la cuisine le voit sur la commande.

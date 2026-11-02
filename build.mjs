@@ -17,7 +17,7 @@ const ICI = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)
 const PROD = process.env.PROD === '1';
 const URL_SITE = PROD ? 'https://www.nikkiesushi.com/' : 'https://shigyn.github.io/nikkiesushi/';
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ICI, '_source', 'photos.json'), 'utf8'));
-const V = '30';
+const V = '31';
 // Paiement Stripe des que la cle publique est donnee (meme schema qu'Anas Grill).
 // Sans cle, le site repasse en apercu et plus rien n'arrive en cuisine : en apercu,
 // on prend toute seule la cle TEST du projet (meme garde-fou qu'Anas Grill, 22/10).
@@ -33,6 +33,11 @@ if (!EN_LIGNE) {
   const SUR_PLACE = 'Sur place : en espèces ou par carte bancaire, au comptoir en récupérant votre commande ou au livreur. Votre commande part en cuisine dès que vous la validez.';
   for (const f of [...FAQ, ...FAQ_LIVRAISON]) if (/^Comment payer/.test(f.q)) f.a = SUR_PLACE;
 }
+
+// Rokib, 02/11 : la livraison est coupee le temps de la mettre a jour.
+const SANS_LIV = !!COMMANDE.livraison.suspendue;
+const AVIS_LIV = 'La livraison est suspendue quelques jours, le temps de la mettre à jour. En attendant, commandez à emporter ou venez sur place.';
+if (SANS_LIV) for (const f of FAQ) if (/^Livrez-vous/.test(f.q)) f.a = AVIS_LIV;
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (ch) => URL_SITE + ch;
@@ -231,7 +236,7 @@ ${corps(r)}
 
 /* ---------------- blocs ---------------- */
 const badges = (i) => [i.maison ? '<span class="badge badge-maison">Spécialité de la maison</span>' : '', i.sig ? '<span class="badge badge-nikkei">Nikkei</span>' : '', i.vg ? '<span class="badge badge-vg">Végétarien</span>' : '', i.midi ? '<span class="badge badge-midi">Le midi</span>' : ''].join('');
-const boutonAjout = (i) => `<button type="button" class="ajouter" data-ajouter="${i.id}" aria-label="Ajouter ${esc(i.n)} à la commande">${I.plus}</button>`;
+const boutonAjout = (i) => (i.alcool && SANS_LIV) ? '<span class="plat-sur-place">Sur place</span>' : `<button type="button" class="ajouter" data-ajouter="${i.id}" aria-label="Ajouter ${esc(i.n)} à la commande">${I.plus}</button>`;
 
 const carteVedette = (r, id) => {
   const i = plat(id);
@@ -290,7 +295,7 @@ const etat = () => `<p class="etat" data-etat-ouverture><i></i><span>12h – 14h
 
 const modes = (r) => `
 <div class="modes">
-  <a class="mode reveler" href="${r}livraison-sushi-beziers/">${I.scooter}<b>Livraison</b><span>À Béziers, dès ${COMMANDE.livraison.minimum} €. ${EN_LIGNE ? 'Payé en ligne, rien à régler à la porte.' : 'Réglé à la livraison, en espèces ou par carte.'}</span></a>
+  <a class="mode reveler" href="${r}livraison-sushi-beziers/">${I.scooter}<b>Livraison</b><span>${SANS_LIV ? 'Suspendue quelques jours, le temps de la mettre à jour.' : `À Béziers, dès ${COMMANDE.livraison.minimum} €. ${EN_LIGNE ? 'Payé en ligne, rien à régler à la porte.' : 'Réglé à la livraison, en espèces ou par carte.'}`}</span></a>
   <a class="mode reveler" href="${r}carte/">${I.sac}<b>À emporter</b><span>Commandez, choisissez l’heure, passez récupérer : c’est prêt.</span></a>
   <a class="mode reveler" href="${r}restaurant/">${I.table}<b>Sur place</b><span>12 couverts et une terrasse sur la place. Réservation au ${E.tel}.</span></a>
 </div>`;
@@ -300,7 +305,7 @@ const appel = (r, titre = 'Une envie de sushis ?') => `
   <img class="deco deco-sakura-appel" src="${r}photos/deco-sakura.png" alt="" aria-hidden="true" width="1100" height="760" loading="lazy">
   <div class="cadre appel-in reveler">
     <h2>${titre}</h2>
-    <p>Commandez en ligne en deux minutes : livré à Béziers ou prêt à emporter, à l’heure que vous choisissez.</p>
+    <p>Commandez en ligne en deux minutes : ${SANS_LIV ? 'prêt à emporter' : 'livré à Béziers ou prêt à emporter'}, à l’heure que vous choisissez.</p>
     <div class="actions"><a class="bouton bouton-or" href="${r}carte/">${I.sac} Commander en ligne</a><a class="bouton bouton-ligne" href="tel:${E.telLien}">${I.tel} ${E.tel}</a></div>
   </div>
 </section>`;
@@ -335,7 +340,7 @@ ajouter('', {
     <div class="hero-texte">
       <p class="surtitre hero-anim">${I.pin} Place de la Madeleine · Béziers</p>
       <h1 class="hero-anim">Sushi &amp; cuisine nikkei <span>à Béziers</span></h1>
-      <p class="hero-chapo hero-anim">Le Japon rencontre le Pérou. Sushis, ceviches et tacos nikkei préparés à la minute, à déguster sur la place, à emporter ou livrés chez vous.</p>
+      <p class="hero-chapo hero-anim">Le Japon rencontre le Pérou. Sushis, ceviches et tacos nikkei préparés à la minute, à déguster sur la place${SANS_LIV ? ' ou à emporter' : ', à emporter ou livrés chez vous'}.</p>
       <div class="actions hero-anim">
         <a class="bouton bouton-or" href="${r}carte/">${I.sac} Commander en ligne</a>
         <a class="bouton bouton-ligne" href="${r}carte/">Voir la carte</a>
@@ -431,7 +436,7 @@ ajouter('carte/', {
 <section class="tete-page">
   <div class="cadre">
     <h1>La carte</h1>
-    <p>${TOUS.length} plats, de la soupe miso à la Nikki Box. Touchez <span class="plus-inline">${I.plus}</span> pour ajouter un plat à votre commande, en livraison ou à emporter.</p>
+    <p>${TOUS.length} plats, de la soupe miso à la Nikki Box. Touchez <span class="plus-inline">${I.plus}</span> pour ajouter un plat à votre commande${SANS_LIV ? ', à emporter' : ', en livraison ou à emporter'}.</p>
     ${etat()}
   </div>
 </section>
@@ -451,9 +456,9 @@ ajouter('carte/', {
 
 ajouter('livraison-sushi-beziers/', {
   titre: 'Livraison de sushi à Béziers — Commande en ligne',
-  description: 'Livraison de sushis, ceviches et poke bowls à Béziers, midi et soir, dès 20 €. Commandez en ligne, ' + (EN_LIGNE ? 'payez par carte' : 'réglez à la livraison') + ', choisissez votre heure.',
+  description: SANS_LIV ? 'Livraison de sushis, ceviches et poke bowls à Béziers : suspendue quelques jours. En attendant, commandez à emporter place de la Madeleine.' : 'Livraison de sushis, ceviches et poke bowls à Béziers, midi et soir, dès 20 €. Commandez en ligne, ' + (EN_LIGNE ? 'payez par carte' : 'réglez à la livraison') + ', choisissez votre heure.',
   ariane: [['Livraison à Béziers', 'livraison-sushi-beziers/']],
-  schemas: [fil([['Livraison à Béziers', 'livraison-sushi-beziers/']]), faqSchema(FAQ_LIVRAISON)],
+  schemas: [fil([['Livraison à Béziers', 'livraison-sushi-beziers/']]), ...(SANS_LIV ? [] : [faqSchema(FAQ_LIVRAISON)])],
   image: 'sushi-nikkei-saumon-thon-daurade',
   corps: (r) => `
 <section class="tete-service">
@@ -461,14 +466,14 @@ ajouter('livraison-sushi-beziers/', {
     <div class="reveler">
       <p class="surtitre">${I.scooter} Livraison · Béziers</p>
       <h1>Livraison de sushi à Béziers</h1>
-      <p class="chapo">Nos sushis, ceviches et nikkei rolls, préparés à la minute place de la Madeleine et livrés chez vous. ${EN_LIGNE ? 'Commande et paiement en ligne' : 'Commande en ligne, réglée à la livraison'}, à l’heure que vous choisissez.</p>
-      <div class="actions"><a class="bouton bouton-or" href="${r}carte/">${I.sac} Commander maintenant</a><a class="bouton bouton-ligne" href="tel:${E.telLien}">${I.tel} ${E.tel}</a></div>
+      <p class="chapo">${SANS_LIV ? esc(AVIS_LIV) : `Nos sushis, ceviches et nikkei rolls, préparés à la minute place de la Madeleine et livrés chez vous. ${EN_LIGNE ? 'Commande et paiement en ligne' : 'Commande en ligne, réglée à la livraison'}, à l’heure que vous choisissez.`}</p>
+      <div class="actions"><a class="bouton bouton-or" href="${r}carte/">${I.sac} ${SANS_LIV ? 'Commander à emporter' : 'Commander maintenant'}</a><a class="bouton bouton-ligne" href="tel:${E.telLien}">${I.tel} ${E.tel}</a></div>
       ${etat()}
     </div>
     <figure class="tete-service-photo reveler">${img(r, 'sushi-nikkei-saumon-thon-daurade', 'Sushis nikkei livrés à Béziers', { eager: true, sizes: '(min-width: 900px) 40vw, 100vw' })}</figure>
   </div>
 </section>
-
+${SANS_LIV ? '' : `
 <section class="section">
   <div class="cadre">
     <div class="tete-section tete-centree reveler"><p class="surtitre">Comment ça marche</p><h2>Trois gestes, c’est parti</h2></div>
@@ -488,6 +493,7 @@ ajouter('livraison-sushi-beziers/', {
     <div class="condition reveler"><b>Béziers</b><span>${COMMANDE.livraison.codesPostaux.join(', ')} — ailleurs, appelez-nous</span></div>
   </div>
 </section>
+`}
 
 <section class="section">
   <div class="cadre">
@@ -499,13 +505,13 @@ ajouter('livraison-sushi-beziers/', {
   </div>
 </section>
 
-<section class="section">
+${SANS_LIV ? '' : `<section class="section">
   <div class="cadre etroit">
     <div class="tete-section tete-centree reveler"><h2>Vos questions sur la livraison</h2></div>
     ${faqHtml(FAQ_LIVRAISON)}
   </div>
-</section>
-${appel(r, 'On vous livre ce soir ?')}`,
+</section>`}
+${appel(r, SANS_LIV ? 'Une envie de sushis ?' : 'On vous livre ce soir ?')}`,
 });
 
 ajouter('restaurant/', {
@@ -586,11 +592,11 @@ ajouter('cgv/', {
   <h2>1. Objet</h2><p>Les présentes conditions régissent les commandes passées sur ce site auprès de ${E.raison}, ${E.rue}, ${E.codePostal} ${E.ville}, SIRET ${E.siret}.</p>
   <h2>2. Commandes</h2><p>Les commandes sont acceptées pendant les horaires d’ouverture, ou à l’avance pour un service à venir. Le restaurant peut refuser une commande en cas d’affluence ou de rupture d’un produit ; le client en est alors informé et, s’il a payé, intégralement remboursé.</p>
   <h2>3. Prix</h2><p>Les prix sont indiqués en euros, toutes taxes comprises. Ceux en vigueur au moment de la commande s’appliquent.</p>
-  <h2>4. Paiement</h2><p>${EN_LIGNE ? 'Le paiement s’effectue en ligne par carte bancaire au moment de la commande, sur une page sécurisée opérée par Stripe, ou sur place si le client le choisit. Le restaurant n’a jamais accès aux numéros de carte. Une commande payée en ligne n’est transmise en cuisine qu’une fois le paiement accepté.' : 'Le paiement s’effectue sur place, en espèces ou par carte bancaire : au comptoir lors du retrait, ou au livreur à la livraison. La commande est transmise en cuisine dès sa validation sur le site.'}</p>
-  <h2>5. Livraison et retrait</h2><p>La livraison est assurée à Béziers (${COMMANDE.livraison.codesPostaux.join(', ')}) à partir de ${COMMANDE.livraison.minimum} € de commande. Les délais sont indicatifs. Pour un retrait, la commande est à récupérer au restaurant à l’heure choisie.</p>
+  <h2>4. Paiement</h2><p>${EN_LIGNE ? 'Le paiement s’effectue en ligne par carte bancaire au moment de la commande, à partir de ' + COMMANDE.carteMinimum + ' € de commande, sur une page sécurisée opérée par Stripe, ou sur place si le client le choisit. Le restaurant n’a jamais accès aux numéros de carte. Une commande payée en ligne n’est transmise en cuisine qu’une fois le paiement accepté.' : 'Le paiement s’effectue sur place, en espèces ou par carte bancaire : au comptoir lors du retrait, ou au livreur à la livraison. La commande est transmise en cuisine dès sa validation sur le site.'}</p>
+  <h2>5. Livraison et retrait</h2><p>${SANS_LIV ? 'La livraison est momentanément suspendue. ' : ''}La livraison est assurée à Béziers (${COMMANDE.livraison.codesPostaux.join(', ')}) à partir de ${COMMANDE.livraison.minimum} € de commande. Les délais sont indicatifs. Pour un retrait, la commande est à récupérer au restaurant à l’heure choisie.</p>
   <h2>6. Droit de rétractation</h2><p>Conformément à l’article L221-28 du Code de la consommation, le droit de rétractation ne s’applique pas aux denrées alimentaires susceptibles de se détériorer rapidement.</p>
   <h2>7. Allergènes</h2><p>La liste des allergènes de chaque plat est disponible au restaurant et par téléphone. Le client signale toute allergie dans le commentaire de sa commande.</p>
-  <h2>8. Alcool</h2><p>La vente d’alcool est interdite aux mineurs. Une pièce d’identité peut être demandée à la livraison ou au retrait.</p>
+  <h2>8. Alcool</h2><p>La vente d’alcool est interdite aux mineurs. Les boissons alcoolisées ne sont pas vendues à emporter.</p>
   <h2>9. Réclamations</h2><p>Toute réclamation se fait par téléphone au ${E.tel} ou par e-mail à ${E.email}, de préférence le jour même. En cas de litige, le client peut recourir gratuitement à un médiateur de la consommation, dont les coordonnées lui sont communiquées sur simple demande.</p>
 </div></section>`,
 });
@@ -618,7 +624,7 @@ for (const [ch, o] of PAGES) {
   fs.writeFileSync(path.join(ICI, ch, 'index.html'), page(ch, o));
 }
 // La carte pour le panier : ce que commande.js doit savoir de chaque plat.
-const pourPanier = Object.fromEntries(TOUS.map((i) => [i.id, { n: i.n, p: i.p, ...(i.q ? { q: i.q } : {}), ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.photo ? { photo: i.photo } : {}) }]));
+const pourPanier = Object.fromEntries(TOUS.map((i) => [i.id, { n: i.n, p: i.p, ...(i.q ? { q: i.q } : {}), ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.alcool ? { alcool: 1 } : {}), ...(i.photo ? { photo: i.photo } : {}) }]));
 fs.writeFileSync(path.join(ICI, 'assets', 'carte.json'), JSON.stringify(pourPanier));
 // L'espace pro (cuisine + gestion) : page a part, jamais indexee, sans mesure.
 fs.mkdirSync(path.join(ICI, 'espace'), { recursive: true });
@@ -660,8 +666,8 @@ fs.writeFileSync(path.join(ICI, 'espace', 'version.json'), JSON.stringify({ v: V
 const DOSSIER_NS = path.join(ICI, '..', 'supabase-functions', 'supabase', 'functions', '_ns');
 fs.mkdirSync(DOSSIER_NS, { recursive: true });
 fs.writeFileSync(path.join(DOSSIER_NS, 'ns-carte.ts'), '// Genere par nikkie-sushi/build.mjs — ne pas modifier a la main.\nexport const CARTE: any = ' + JSON.stringify({
-  reglages: { horaires: HORAIRES, livraison: COMMANDE.livraison, retrait: COMMANDE.retrait, pas: COMMANDE.pas, avanceParCreneau: 3, ouvertureCommandes: COMMANDE.ouvertureCommandes },
-  plats: Object.fromEntries(TOUS.map((i) => [i.id, { n: i.n, p: i.p, ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}) }])),
+  reglages: { horaires: HORAIRES, livraison: COMMANDE.livraison, retrait: COMMANDE.retrait, pas: COMMANDE.pas, avanceParCreneau: 3, ouvertureCommandes: COMMANDE.ouvertureCommandes, carteMinimum: COMMANDE.carteMinimum },
+  plats: Object.fromEntries(TOUS.map((i) => [i.id, { n: i.n, p: i.p, ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.alcool ? { alcool: 1 } : {}) }])),
   categories: TOUS.map((i) => ({ id: i.id, n: i.n })),
 }) + ';\n');
 fs.writeFileSync(path.join(ICI, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.filter(([ch]) => !/cgv|confidentialite|mentions/.test(ch)).map(([ch]) => `  <url><loc>${abs(ch)}</loc></url>`).join('\n')}\n</urlset>\n`);

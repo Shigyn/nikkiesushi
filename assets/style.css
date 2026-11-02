@@ -242,6 +242,7 @@ p { margin: 0 0 1em; }
 .plat h3 { font-size: 1.12rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .plat-desc { color: var(--doux); font-size: .9rem; margin: 6px 0 0; }
 .plat-sauce { color: var(--pale); font-size: .82rem; margin: 4px 0 0; font-style: italic; }
+.plat-sur-place { font-size: .78rem; font-weight: 600; color: var(--pale); white-space: nowrap; }
 .plat-prix { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; flex: none; }
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0 0; }
 .badge { font: 600 .66rem/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; padding: 5px 8px; border-radius: 999px; border: 1px solid; }
@@ -461,6 +462,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 .reglement:hover { border-color: var(--or-fonce); }
 .reglement.actif { border-color: var(--or); background: rgba(214, 178, 100, .1); box-shadow: inset 0 0 0 1px var(--or); }
 .reglement.actif b { color: var(--or-clair); }
+.reglement:disabled { opacity: .55; cursor: not-allowed; }
+.reglement:disabled:hover { border-color: var(--ligne-forte); }
 .reglement:focus-visible { outline: 2px solid var(--or-clair); outline-offset: 2px; }
 .especes-note { margin-top: 14px; padding: 14px 16px; border-radius: var(--r); background: var(--encre); border: 1px solid var(--ligne); }
 .especes-note b { display: block; color: var(--or-clair); font-size: 1rem; margin-bottom: 4px; }

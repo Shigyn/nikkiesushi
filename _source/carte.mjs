@@ -138,8 +138,6 @@ export const CARTE = [
     id: 'entrees', nom: 'Entrées & accompagnements',
     items: [
       { id: 'guacamole', n: 'Guacamole', p: 5, d: 'Avocat, citron vert, coriandre, piment jalapeño, oignons rouges, fleur de sel, chips de maïs', vg: true },
-      { id: 'gyoza-poulet', n: 'Gyoza poulet légumes', p: 5 },
-      { id: 'gyoza-veggie', n: 'Gyoza veggie', p: 4.5, vg: true },
       { id: 'chicken-barbecue', n: 'Chicken barbecue', p: 6.5, d: 'Brochette de poulet sauce teriyaki, salade nikkie' },
       { id: 'chicken-balls', n: 'Chicken balls', p: 6, d: 'Brochette de boulettes de poulet sauce teriyaki, salade nikkie' },
       { id: 'edamame', n: 'Edamame', p: 3.5, choix: ['Nature', 'Spicy'], vg: true },
@@ -165,7 +163,7 @@ export const CARTE = [
     ],
   },
   {
-    id: 'boissons', nom: 'Boissons',
+    id: 'boissons', nom: 'Boissons', intro: 'Bières et vin : servis au restaurant, pas à emporter.',
     items: [
       { id: 'jus-passion', n: 'Jus passion, ananas ou mangue', p: 5, q: '31 cl', choix: ['Passion', 'Ananas', 'Mangue'] },
       { id: 'jus-litchi', n: 'Jus de litchi', p: 5, q: '31 cl' },
