@@ -490,7 +490,7 @@ ${SANS_LIV ? '' : `
     <div class="condition reveler"><b>${COMMANDE.livraison.minimum} €</b><span>minimum de commande en livraison</span></div>
     <div class="condition reveler"><b>~${COMMANDE.livraison.delaiMin} min</b><span>en moyenne, préparé à la minute</span></div>
     <div class="condition reveler"><b>Midi &amp; soir</b><span>12h – 14h30 · 18h45 – 22h, sauf mercredi. Pas de livraison le lundi ni le dimanche midi</span></div>
-    <div class="condition reveler"><b>Béziers et alentours</b><span>3 € à Béziers, offerte dès 40 € · de 3 € à 12 € dans les villages autour</span></div>
+    <div class="condition reveler"><b>Béziers et alentours</b><span>3 € à Béziers · de 3 € à 12 € dans les villages autour</span></div>
   </div>
 </section>
 `}
@@ -593,7 +593,7 @@ ajouter('cgv/', {
   <h2>2. Commandes</h2><p>Les commandes sont acceptées pendant les horaires d’ouverture, ou à l’avance pour un service à venir. Le restaurant peut refuser une commande en cas d’affluence ou de rupture d’un produit ; le client en est alors informé et, s’il a payé, intégralement remboursé.</p>
   <h2>3. Prix</h2><p>Les prix sont indiqués en euros, toutes taxes comprises. Ceux en vigueur au moment de la commande s’appliquent.</p>
   <h2>4. Paiement</h2><p>${EN_LIGNE ? 'Le paiement s’effectue en ligne par carte bancaire au moment de la commande, à partir de ' + COMMANDE.carteMinimum + ' € de commande, sur une page sécurisée opérée par Stripe, ou sur place si le client le choisit. Le restaurant n’a jamais accès aux numéros de carte. Une commande payée en ligne n’est transmise en cuisine qu’une fois le paiement accepté.' : 'Le paiement s’effectue sur place, en espèces ou par carte bancaire : au comptoir lors du retrait, ou au livreur à la livraison. La commande est transmise en cuisine dès sa validation sur le site.'}</p>
-  <h2>5. Livraison et retrait</h2><p>${SANS_LIV ? 'La livraison est momentanément suspendue. ' : ''}La livraison est assurée à Béziers et dans les communes proposées lors de la commande, à partir de ${COMMANDE.livraison.minimum} € de commande. Les frais de livraison dépendent de la commune et sont indiqués avant la validation ; à Béziers, elle est offerte à partir de 40 € de commande. Les communes plus éloignées sont livrées sur commande spéciale, par téléphone. Les délais sont indicatifs. Pour un retrait, la commande est à récupérer au restaurant à l’heure choisie.</p>
+  <h2>5. Livraison et retrait</h2><p>${SANS_LIV ? 'La livraison est momentanément suspendue. ' : ''}La livraison est assurée à Béziers et dans les communes proposées lors de la commande, à partir de ${COMMANDE.livraison.minimum} € de commande. Les frais de livraison dépendent de la commune et sont indiqués avant la validation. Les communes plus éloignées sont livrées sur commande spéciale, par téléphone. Les délais sont indicatifs. Pour un retrait, la commande est à récupérer au restaurant à l’heure choisie.</p>
   <h2>6. Droit de rétractation</h2><p>Conformément à l’article L221-28 du Code de la consommation, le droit de rétractation ne s’applique pas aux denrées alimentaires susceptibles de se détériorer rapidement.</p>
   <h2>7. Allergènes</h2><p>La liste des allergènes de chaque plat est disponible au restaurant et par téléphone. Le client signale toute allergie dans le commentaire de sa commande.</p>
   <h2>8. Alcool</h2><p>La vente d’alcool est interdite aux mineurs. Les boissons alcoolisées ne sont pas vendues à emporter.</p>

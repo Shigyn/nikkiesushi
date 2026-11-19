@@ -58,14 +58,14 @@ export const COMMANDE = {
   // (retirer `suspendue` pour la rouvrir) ; carte en ligne a partir de 30 EUR.
   carteMinimum: 30,
   // Nicolas, 19/11 : grille ENVI Livraison par zone, minimum 30 EUR en livraison.
-  // Zone 1 offerte des 40 EUR (plats). Zones 6 et 7 : commande speciale, par telephone.
+  // Pas de livraison offerte (Nicolas, 19/11 : on suit le tableau). Zones 6 et 7 : commande speciale, par telephone.
   // Beziers : chemins ruraux de la liste `cheminsZone1` en zone 1, les autres en zone 2.
   livraison: {
     suspendue: false, minimum: 30, delaiMin: 45, joursSans: [1], servicesSans: [[0, 'midi']],
     cheminRural: 'Béziers – chemin rural',
     cheminsZone1: [1, 2, 3, 12, 13, 18, 19, 21, 22, 29, 31, 53, 93, 94, 96, 100, 101, 102, 103, 104, 105, 106, 114, 123, 136, 137, 145, 156],
     zones: [
-      { z: 1, prix: 3, offerteDes: 40, lieux: ['Béziers'] },
+      { z: 1, prix: 3, lieux: ['Béziers'] },
       { z: 2, prix: 3, lieux: ['Béziers – Montimas', 'Boujan', 'Corneilhan', 'Lignan', 'Maraussan', 'Sauvian', 'Villeneuve-lès-Béziers'] },
       { z: 3, prix: 6, lieux: ['Béziers – Golf', 'Bassan', 'Cers', 'Colombiers', 'Lespignan', 'Lieuran', 'Maureilhan', 'Montady', 'Pailhès', 'Sérignan'] },
       { z: 4, prix: 9, lieux: ['Thézan-lès-Béziers', 'Cazouls', 'Coulobres', 'Espondeilhan', 'Murviel', 'Poilhès', 'Portiragnes', 'Puimisson', 'Puissalicon', 'Servian', 'Saint-Geniès', 'Valras', 'Vendres'] },
@@ -96,7 +96,7 @@ export const FAQ = [
 ];
 
 export const FAQ_LIVRAISON = [
-  { q: 'Où livrez-vous ?', a: 'À Béziers et dans une soixantaine de communes autour, de Sérignan à Vias. Le prix de la livraison dépend de la commune : 3 € à Béziers (offerte dès 40 €), de 3 € à 12 € ailleurs. Vous le voyez avant de valider. Plus loin (Agde, Pézenas, Narbonne, Bédarieux…), appelez-nous pour une commande spéciale.' },
+  { q: 'Où livrez-vous ?', a: 'À Béziers et dans une soixantaine de communes autour, de Sérignan à Vias. Le prix de la livraison dépend de la commune : 3 € à Béziers, de 3 € à 12 € dans les communes autour. Vous le voyez avant de valider. Plus loin (Agde, Pézenas, Narbonne, Bédarieux…), appelez-nous pour une commande spéciale.' },
   { q: 'Y a-t-il un minimum de commande ?', a: 'Oui, 30 € pour la livraison. Il n’y a pas de minimum pour une commande à emporter.' },
   { q: 'Combien de temps faut-il compter ?', a: 'Nous préparons tout à la minute. Comptez environ 45 minutes en livraison, 20 minutes à emporter, un peu plus le vendredi et le samedi soir. Vous pouvez aussi choisir votre heure.' },
   { q: 'Puis-je commander à l’avance ?', a: 'Oui. Même quand le restaurant est fermé, vous pouvez commander pour le prochain service et choisir l’heure qui vous arrange.' },
