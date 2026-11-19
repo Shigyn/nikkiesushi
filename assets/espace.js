@@ -249,7 +249,9 @@
       : c.imprimee_le ? '<span class="cu-badge cu-vert">✓ Ticket imprimé</span>'
       : c.statut === 'recue' ? '<span class="cu-badge cu-rouge">✗ Ticket pas imprimé</span>' : '';
     return '<article class="cu-cmd' + (c.paiement === 'sur_place' ? ' cu-cmd-sp' : ' cu-cmd-ok') + (c.imprimee_le || !IMPRESSION ? '' : ' cu-non-imp') + '" data-id="' + c.id + '">' + reglement +
-      '<div class="cu-cmd-tete"><b class="cu-num">N° ' + c.numero + '</b>' + ticket + '<span class="cu-heure">' + (c.creneau ? 'Programmée · ' : '') + (c.mode === 'livraison' ? 'À livrer à <b>' : 'À remettre à <b>') + hm(c.heure_prevue) + '</b></span>' + rb + '</div>' +
+      '<div class="cu-cmd-tete"><b class="cu-num">N° ' + c.numero + '</b>' + ticket + (c.statut === 'recue' && !c.creneau
+        ? '<button type="button" class="cu-heure cu-heure-btn" data-heure>' + (c.mode === 'livraison' ? 'À livrer à <b>' : 'À remettre à <b>') + hm(c.heure_prevue) + '</b><i>Changer</i></button>'
+        : '<span class="cu-heure">' + (c.creneau ? 'Programmée · ' : '') + (c.mode === 'livraison' ? 'À livrer à <b>' : 'À remettre à <b>') + hm(c.heure_prevue) + '</b></span>') + rb + '</div>' +
       '<p class="cu-client">' + esc(c.nom) + ' · <a href="tel:' + esc(c.telephone) + '">' + esc(c.telephone) + '</a></p>' +
       (c.mode === 'livraison' ? '<p class="cu-mode cu-livraison"><b>Livraison</b> · ' + esc(c.adresse || '') + '</p>' : '<p class="cu-mode"><b>À emporter</b></p>') +
       '<ul class="cu-lignes">' + c.lignes.map(function (l) { return '<li><b>' + l.qte + ' × ' + esc(l.n) + '</b>' + (l.resume ? '<span>' + esc(l.resume) + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
@@ -452,6 +454,13 @@
   }
 
   /* ---------------- panneaux : epuises, reglages ---------------- */
+  // Changer l'heure d'une commande « des que possible » (19/11, comme Anas) : le client la voit sur son suivi.
+  function panneauHeure(c) {
+    var reste = Math.max(0, Math.round((Date.parse(c.heure_prevue) - Date.now()) / 60000)), liv = c.mode === 'livraison';
+    panneau('<h2>N° ' + c.numero + ' : ' + (liv ? 'livrée dans…' : 'prête dans…') + '</h2><p>Prévue à <b>' + hm(c.heure_prevue) + '</b> (dans ' + reste + ' min). Choisis le temps qu’il faut pour <b>cette</b> commande' + (liv ? ', livraison comprise' : '') + ' : le site affiche la nouvelle heure au client.</p>' +
+      '<div class="cu-actions">' + [10, 15, 20, 25, 30, 40, 45, 50, 60, 75, 90].map(function (m) { return '<button type="button" class="cu-bouton cu-feu" data-heure-min="' + m + '" data-heure-id="' + c.id + '">' + m + ' min</button>'; }).join('') + '</div>' +
+      '<p>Le ticket déjà imprimé garde l’ancienne heure : touche <b>Réimprimer</b> si besoin.</p><div class="cu-actions"><button type="button" class="cu-bouton cu-discret" data-fermer>Annuler</button></div>');
+  }
   function panneau(html) { $('[data-panneau]').innerHTML = html; $('[data-panneau]').hidden = false; $('[data-voile]').hidden = false; }
   function fermerPanneau() { $('[data-panneau]').hidden = true; $('[data-voile]').hidden = true; if (session && donnees.snack) majMenu(); }
   function panneauEpuises() {
@@ -598,8 +607,18 @@
       appel('pause', { valeur: p }).then(function () { donnees.snack.pause = p; majEtat(); });
       return;
     }
+    var hmin = t.closest('[data-heure-min]');
+    if (hmin) {
+      var ch0 = donnees.commandes.filter(function (x) { return x.id === hmin.getAttribute('data-heure-id'); })[0];
+      hmin.disabled = true;
+      appel('heure', { id: hmin.getAttribute('data-heure-id'), minutes: +hmin.getAttribute('data-heure-min') }).then(function (j) {
+        if (ch0) ch0.heure_prevue = j.heure_prevue; fermerPanneau(); afficher();
+      }).catch(function (x) { fermerPanneau(); alert(x.message); });
+      return;
+    }
     var art = t.closest('[data-id]'); if (!art) return;
     var c = donnees.commandes.filter(function (x) { return x.id === art.getAttribute('data-id'); })[0];
+    if (t.closest('[data-heure]')) { panneauHeure(c); return; }
     if (t.closest('[data-annuler]')) {
       var enLigne = c.paiement === 'payee' || c.paiement === 'remboursee_partiel';
       if (!confirm('Annuler la commande N° ' + c.numero + ' (' + c.nom + ') ?\n\n' + (enLigne

@@ -478,6 +478,8 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 .confirme h3 { margin: 0; font-family: var(--serif); font-size: 1.9rem; font-weight: 500; }
 .confirme p { margin: 0; color: var(--doux); max-width: 34ch; }
 .confirme .confirme-total { color: var(--texte); font-weight: 600; }
+.confirme .confirme-etat { color: var(--or); font-weight: 600; letter-spacing: .02em; }
+.confirme .confirme-nouvelle { font-size: .9rem; padding: 6px 12px; border: 1px solid var(--or); border-radius: 10px; color: var(--texte); }
 
 /* L'en-tete de la carte : deux nigiri saumon sur fond noir (Unsplash, photo-1562158074),
    a droite du titre, nets, fondus dans le noir (le fondu est dans l'image).

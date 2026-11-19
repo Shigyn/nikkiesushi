@@ -474,16 +474,63 @@
       .catch(function (e) { b.disabled = false; b.innerHTML = ICO.sac + ' Valider ma commande'; alertePaiement(e.message); });
   }
   // La commande est payee (ou a regler en especes) : elle part en cuisine ; le client voit le recapitulatif.
-  function confirmation(c, especes) {
-    var h = new Date(c.heure_prevue), hmn = h.getHours() + 'h' + String(h.getMinutes()).padStart(2, '0');
-    etat.panier = []; garder(); majBarre();
-    ecran = 'fini'; titre.textContent = especes ? 'Commande envoyée' : 'Commande payée'; retour.hidden = true; bandeau.hidden = true;
+  /* Suivi en direct (19/11, comme Anas Grill) : la cuisine peut changer l'heure d'une
+     commande « des que possible ». L'ecran de confirmation relit la commande toutes les
+     30 s ; si le client revient sur le site, sa commande en cours se rouvre (une fois par visite).
+     Seul l'identifiant (impossible a deviner) est garde dans le telephone. */
+  var SUIVI = 'nikkie-suivi', minuteurSuivi = null;
+  function hmDe(iso) { var h = new Date(iso); return h.getHours() + 'h' + String(h.getMinutes()).padStart(2, '0'); }
+  function titreHeure(c) { return (c.mode === 'livraison' ? 'Livrée vers ' : 'Prête à ') + hmDe(c.heure_prevue); }
+  function etatSuivi(c) {
+    var liv = c.mode === 'livraison';
+    return { recue: 'En préparation', prete: liv ? 'Prête, elle part bientôt en livraison' : 'Prête : vous pouvez venir la chercher', remise: liv ? 'Partie en livraison' : 'Récupérée. Bon appétit !', annulee: 'Commande annulée. Une question ? Appelez-nous au ' + (CFG.tel || '') + '.' }[c.statut] || 'En préparation';
+  }
+  function suivre(c, h0) {
+    clearInterval(minuteurSuivi);
+    if (!c.id) return;
+    var maj = function (n) {
+      var h = $('[data-suivi-heure]'), e = $('[data-suivi-etat]'), nv = $('[data-suivi-nouvelle]'); if (!h) return;
+      h.textContent = titreHeure(n); e.textContent = etatSuivi(n);
+      nv.hidden = !h0 || n.creneau || n.heure_prevue === h0;
+      try { localStorage.setItem(SUIVI, JSON.stringify({ id: c.id, h0: h0, heure: n.heure_prevue })); } catch (x) {}
+    };
+    maj(c);
+    minuteurSuivi = setInterval(function () {
+      if (ecran !== 'fini' || !panier.classList.contains('ouvert')) { clearInterval(minuteurSuivi); return; }
+      appelNs({ action: 'statut', id: c.id }).then(function (n) {
+        maj(n);
+        if (n.statut === 'remise' || n.statut === 'annulee') clearInterval(minuteurSuivi);
+      }).catch(function () {});
+    }, 30000);
+  }
+  function confirmation(c, especes, h0Retour) {
+    var revient = arguments.length > 2, h0 = revient ? h0Retour : c.heure_prevue;
+    if (!revient) { etat.panier = []; garder(); majBarre(); }
+    ecran = 'fini'; titre.textContent = revient ? 'Votre commande' : especes ? 'Commande envoyée' : 'Commande payée'; retour.hidden = true; bandeau.hidden = true;
     corps.innerHTML = '<div class="confirme"><div class="confirme-ok" aria-hidden="true">✓</div><p class="confirme-num">Commande n° ' + c.numero + '</p>' +
-      '<h3>' + (c.mode === 'livraison' ? 'Livrée vers ' : 'Prête à ') + hmn + '</h3>' +
+      '<h3 data-suivi-heure>' + titreHeure(c) + '</h3>' +
+      '<p class="confirme-etat" data-suivi-etat></p><p class="confirme-nouvelle" data-suivi-nouvelle hidden>Le restaurant a mis à jour l’heure de votre commande.</p>' +
       '<p>' + (c.mode === 'livraison' ? 'Le livreur vous appelle en arrivant.' + (especes ? '' : ' Rien à régler à la porte : c’est déjà payé.') : 'À récupérer au 1 bis rue Porte Olivier, place de la Madeleine. Donnez votre numéro au comptoir.') + '</p>' +
       '<p class="confirme-total">' + (especes ? 'À régler sur place' + (c.moyen_sur_place === 'carte' ? ' par carte bancaire' : c.moyen_sur_place === 'especes' ? ' en espèces' : '') + ' : ' : 'Payé : ') + euros(c.total_cents / 100) + '</p></div>';
     pied.innerHTML = '<button type="button" class="bouton bouton-ligne" data-fermer-panier>Fermer</button>';
+    suivre(c, h0);
   }
+  // Le client revient sur le site avant d'avoir sa commande : on la lui rouvre, une fois par visite.
+  (function retourSite() {
+    if (/[?&]paiement=retour/.test(location.search)) return;
+    var lu; try { lu = JSON.parse(localStorage.getItem(SUIVI) || 'null'); } catch (x) { return; }
+    if (!lu || !lu.id) return;
+    var oublier = function () { try { localStorage.removeItem(SUIVI); } catch (x) {} };
+    if (lu.heure && Date.now() > Date.parse(lu.heure) + 2 * 3600000) { oublier(); return; }
+    try { if (sessionStorage.getItem('nikkie-suivi-vu') === lu.id) return; } catch (x) {}
+    appelNs({ action: 'statut', id: lu.id }).then(function (c) {
+      if (c.statut === 'remise' || c.statut === 'annulee' || c.paiement === 'echouee' || c.paiement === 'remboursee') { oublier(); return; }
+      if (['payee', 'remboursee_partiel', 'sur_place'].indexOf(c.paiement) < 0) return;
+      try { sessionStorage.setItem('nikkie-suivi-vu', lu.id); } catch (x) {}
+      c.id = lu.id;
+      ouvrir('panier'); setTimeout(function () { confirmation(c, c.paiement === 'sur_place', lu.h0 || ''); }, 120);
+    }).catch(function (e) { if (/introuvable/i.test(e.message)) oublier(); });
+  })();
   // Retour d'une banque (3D Secure avec redirection).
   (function retourBanque() {
     if (!/[?&]paiement=retour/.test(location.search) || CFG.paiement !== 'stripe') return;
