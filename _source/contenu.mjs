@@ -50,8 +50,6 @@ export const HORAIRES_SCHEMA = [
 //   'apercu'    -> rien ne part ; le dernier bouton explique ce qui se passera
 //   'sur_place' -> commande envoyee, reglee a la livraison ou au retrait
 //   'stripe'    -> paiement par carte avant envoi en cuisine
-// Les regles de livraison reprennent leur fonctionnement actuel
-// (minimum 20 EUR) ; zone et frais sont a confirmer avec Rokib.
 export const COMMANDE = {
   paiement: 'apercu',
   // Rokib, 22/10 : 45 min pour une commande (1 h pour la Nikki Box, champ `attente`
@@ -59,7 +57,23 @@ export const COMMANDE = {
   // Rokib, 02/11 : livraison coupee en attendant la grille des villes et villages
   // (retirer `suspendue` pour la rouvrir) ; carte en ligne a partir de 30 EUR.
   carteMinimum: 30,
-  livraison: { suspendue: true, minimum: 20, frais: 0, codesPostaux: ['34500'], delaiMin: 45, joursSans: [1], servicesSans: [[0, 'midi']] },
+  // Nicolas, 19/11 : grille ENVI Livraison par zone, minimum 30 EUR en livraison.
+  // Zone 1 offerte des 40 EUR (plats). Zones 6 et 7 : commande speciale, par telephone.
+  // Beziers : chemins ruraux de la liste `cheminsZone1` en zone 1, les autres en zone 2.
+  livraison: {
+    suspendue: false, minimum: 30, delaiMin: 45, joursSans: [1], servicesSans: [[0, 'midi']],
+    cheminRural: 'Béziers – chemin rural',
+    cheminsZone1: [1, 2, 3, 12, 13, 18, 19, 21, 22, 29, 31, 53, 93, 94, 96, 100, 101, 102, 103, 104, 105, 106, 114, 123, 136, 137, 145, 156],
+    zones: [
+      { z: 1, prix: 3, offerteDes: 40, lieux: ['Béziers'] },
+      { z: 2, prix: 3, lieux: ['Béziers – Montimas', 'Boujan', 'Corneilhan', 'Lignan', 'Maraussan', 'Sauvian', 'Villeneuve-lès-Béziers'] },
+      { z: 3, prix: 6, lieux: ['Béziers – Golf', 'Bassan', 'Cers', 'Colombiers', 'Lespignan', 'Lieuran', 'Maureilhan', 'Montady', 'Pailhès', 'Sérignan'] },
+      { z: 4, prix: 9, lieux: ['Thézan-lès-Béziers', 'Cazouls', 'Coulobres', 'Espondeilhan', 'Murviel', 'Poilhès', 'Portiragnes', 'Puimisson', 'Puissalicon', 'Servian', 'Saint-Geniès', 'Valras', 'Vendres'] },
+      { z: 5, prix: 12, lieux: ['Alignan', 'Abeilhan', 'Autignac', 'Bessan', 'Capestang', 'Cazedarnes', 'Cessenon', 'Magalas', 'Montblanc', 'Nissan', 'Portiragnes-Plage', 'Pouzolles', 'Puisserguier', 'Saint-Thibéry', 'Vias'] },
+      { z: 6, prix: 18, speciale: true, lieux: ['Agde', 'Aumes', 'Cap-d’Agde', 'Caux', 'Creissan', 'Cruzy', 'Cuxac-d’Aude', 'Florensac', 'Gabian', 'Laurens', 'Marseillan', 'Narbonne', 'Neffiès', 'Pézenas', 'Quarante', 'Roujan', 'Saint-Chinian'] },
+      { z: 7, prix: 26, speciale: true, lieux: ['Aspiran', 'Barau', 'Bédarieux', 'Berlou', 'Carrières', 'Ginestas', 'Hérépian', 'Lamalou', 'Montagnac', 'Pinet', 'Roquebrun', 'Vieussan'] },
+    ],
+  },
   retrait: { delaiMin: 45 },
   ouvertureCommandes: 600,
   pas: 15,
@@ -74,7 +88,7 @@ export const AVIS = [
 
 export const FAQ = [
   { q: 'C’est quoi, la cuisine nikkei ?', a: 'Une cuisine née au Pérou à la fin du XIXe siècle, quand des Japonais émigrés ont adapté leurs recettes aux produits locaux : piment péruvien à la place du wasabi, citron vert, mangue, maïs. On la retrouve dans nos sushis nikkei, nos ceviches et nos tacos.' },
-  { q: 'Livrez-vous à domicile ?', a: 'Oui, à Béziers, pendant nos services du midi et du soir (sauf le lundi et le dimanche midi), à partir de 20 € de commande. Commandez en ligne, choisissez votre heure, et nous vous livrons.' },
+  { q: 'Livrez-vous à domicile ?', a: 'Oui, à Béziers et dans les villages autour, pendant nos services du midi et du soir (sauf le lundi et le dimanche midi), à partir de 30 € de commande. Commandez en ligne, choisissez votre heure, et nous vous livrons.' },
   { q: 'Comment payer ma commande ?', a: 'En ligne par carte bancaire à partir de 30 € de commande, sur une page de paiement sécurisée. Ou sur place, en espèces ou par carte, quel que soit le montant. Votre commande part en cuisine dès qu’elle est payée ou validée.' },
   { q: 'Faut-il réserver pour manger sur place ?', a: 'C’est conseillé : la salle compte douze couverts, plus la terrasse sur la place de la Madeleine. Les réservations se font par téléphone au 07 50 65 01 24.' },
   { q: 'Avez-vous des plats végétariens ?', a: 'Oui : Veggie Box, poke veggie, california veggie, spring rolls veggie, maki avocat cheese, guacamole et edamame.' },
@@ -82,8 +96,8 @@ export const FAQ = [
 ];
 
 export const FAQ_LIVRAISON = [
-  { q: 'Où livrez-vous ?', a: 'À Béziers (34500). Pour une adresse en dehors, appelez-nous : selon l’heure et la distance, on trouve souvent une solution.' },
-  { q: 'Y a-t-il un minimum de commande ?', a: 'Oui, 20 € pour la livraison. Il n’y a pas de minimum pour une commande à emporter.' },
+  { q: 'Où livrez-vous ?', a: 'À Béziers et dans une soixantaine de communes autour, de Sérignan à Vias. Le prix de la livraison dépend de la commune : 3 € à Béziers (offerte dès 40 €), de 3 € à 12 € ailleurs. Vous le voyez avant de valider. Plus loin (Agde, Pézenas, Narbonne, Bédarieux…), appelez-nous pour une commande spéciale.' },
+  { q: 'Y a-t-il un minimum de commande ?', a: 'Oui, 30 € pour la livraison. Il n’y a pas de minimum pour une commande à emporter.' },
   { q: 'Combien de temps faut-il compter ?', a: 'Nous préparons tout à la minute. Comptez environ 45 minutes en livraison, 20 minutes à emporter, un peu plus le vendredi et le samedi soir. Vous pouvez aussi choisir votre heure.' },
   { q: 'Puis-je commander à l’avance ?', a: 'Oui. Même quand le restaurant est fermé, vous pouvez commander pour le prochain service et choisir l’heure qui vous arrange.' },
   { q: 'Comment payer ?', a: 'En ligne, par carte bancaire, au moment de commander. Le livreur n’a rien à encaisser.' },

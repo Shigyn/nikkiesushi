@@ -55,7 +55,28 @@
 
   var sousTotal = function () { return etat.panier.reduce(function (t, l) { return t + CARTE[l.id].p * l.qte; }, 0); };
   var nbArticles = function () { return etat.panier.reduce(function (t, l) { return t + l.qte; }, 0); };
-  var frais = function () { return etat.infos.mode === 'livraison' ? (CFG.livraison.frais || 0) : 0; };
+  // Grille par zone (19/11) : la commune choisie donne la zone ; meme calcul dans ns-regles.ts.
+  function zoneDe(lieu, chemin) {
+    var L = CFG.livraison || {}, zs = L.zones || [];
+    if (lieu === L.cheminRural) { var n = parseInt(chemin, 10); if (!(n > 0)) return null; return zs[(L.cheminsZone1 || []).indexOf(n) >= 0 ? 0 : 1]; }
+    for (var k = 0; k < zs.length; k++) if (zs[k].lieux.indexOf(lieu) >= 0) return zs[k];
+    return null;
+  }
+  var frais = function () {
+    if (etat.infos.mode !== 'livraison') return 0;
+    var z = zoneDe(etat.infos.lieu, etat.infos.chemin);
+    if (!z || z.speciale) return 0;
+    return z.offerteDes && sousTotal() >= z.offerteDes ? 0 : z.prix;
+  };
+  function optionsLieux(choisi) {
+    var L = CFG.livraison, prix = function (z) { return z.speciale ? 'par téléphone' : z.prix + ' €' + (z.offerteDes ? ', offerte dès ' + z.offerteDes + ' €' : ''); };
+    var bez = [], autres = [];
+    L.zones.forEach(function (z) { z.lieux.forEach(function (l) { (/^Béziers/.test(l) ? bez : autres).push([l, prix(z)]); }); });
+    bez.push([L.cheminRural, '3 €']);
+    autres.sort(function (a, b) { return a[0].localeCompare(b[0], 'fr'); });
+    var o = function (x) { return '<option value="' + esc(x[0]) + '"' + (x[0] === choisi ? ' selected' : '') + '>' + esc(x[0]) + ' · ' + x[1] + '</option>'; };
+    return '<option value="">Choisissez…</option><optgroup label="Béziers">' + bez.map(o).join('') + '</optgroup><optgroup label="Autour de Béziers">' + autres.map(o).join('') + '</optgroup>';
+  }
 
   /* --- Ajouter ---------------------------------------------------------- */
   function ajouter(id, choix, bouton) {
@@ -199,7 +220,7 @@
   function totaux() {
     var st = sousTotal(), f = frais();
     return '<div class="totaux"><div><span>Sous-total</span><span>' + euros(st) + '</span></div>' +
-      (f ? '<div><span>Livraison</span><span>' + euros(f) + '</span></div>' : '') +
+      (f ? '<div><span>Livraison</span><span>' + euros(f) + '</span></div>' : etat.infos.mode === 'livraison' && (zoneDe(etat.infos.lieu, etat.infos.chemin) || {}).offerteDes ? '<div><span>Livraison</span><span>Offerte</span></div>' : '') +
       '<div class="total"><span>Total</span><span>' + euros(st + f) + '</span></div></div>';
   }
 
@@ -251,8 +272,8 @@
       '<label><input type="radio" name="mode" value="retrait"' + (i.mode === 'retrait' ? ' checked' : '') + '><span>' + ICO.sac + 'À emporter</span></label></div>') +
       '<label class="champ"><span>Pour quand ?</span><select name="creneau" required>' + options + '</select></label>' +
       (i.mode === 'livraison' ? '<label class="champ"><span>Adresse de livraison</span><input name="adresse" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage" value="' + esc(i.adresse) + '" required></label>' +
-        '<div class="deux"><label class="champ"><span>Code postal</span><input name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="' + esc(i.cp || CFG.livraison.codesPostaux[0]) + '" required></label>' +
-        '<label class="champ"><span>Ville</span><input name="ville" autocomplete="address-level2" value="' + esc(i.ville || 'Béziers') + '"></label></div>' : '') +
+        '<label class="champ"><span>Commune ou quartier</span><select name="lieu" required>' + optionsLieux(i.lieu) + '</select></label>' +
+        (i.lieu === CFG.livraison.cheminRural ? '<label class="champ"><span>Numéro du chemin rural</span><input name="chemin" inputmode="numeric" maxlength="3" value="' + esc(i.chemin) + '" required></label>' : '') : '') +
       '<label class="champ"><span>Nom</span><input name="nom" autocomplete="name" value="' + esc(i.nom) + '" required></label>' +
       '<label class="champ"><span>Téléphone</span><input name="tel" type="tel" inputmode="tel" autocomplete="tel" value="' + esc(i.tel) + '" required></label>' +
       '<label class="champ"><span>Commentaire <small>(facultatif : allergie, digicode…)</small></span><textarea name="commentaire" rows="2">' + esc(i.commentaire) + '</textarea></label>' +
@@ -275,7 +296,7 @@
   }
   function lireForm() {
     var f = $('[data-form]'); if (!f) return;
-    ['adresse', 'cp', 'ville', 'nom', 'tel', 'commentaire', 'creneau'].forEach(function (n) { if (f[n]) etat.infos[n] = f[n].value.trim(); });
+    ['adresse', 'lieu', 'chemin', 'nom', 'tel', 'commentaire', 'creneau'].forEach(function (n) { if (f[n]) etat.infos[n] = f[n].value.trim(); });
     garder();
   }
   function verifier() {
@@ -285,7 +306,10 @@
     if (!i.creneau) err.push('Choisissez une heure.');
     if (i.mode === 'livraison') {
       if (i.adresse.length < 5) marque('adresse', 'Indiquez l’adresse de livraison.');
-      if (CFG.livraison.codesPostaux.indexOf(i.cp) < 0) marque('cp', 'Nous livrons à Béziers (' + CFG.livraison.codesPostaux.join(', ') + '). Pour une autre adresse, appelez-nous.');
+      var z = zoneDe(i.lieu, i.chemin);
+      if (!i.lieu) marque('lieu', 'Choisissez votre commune. Elle n’est pas dans la liste ? Appelez-nous.');
+      else if (i.lieu === CFG.livraison.cheminRural && !z) marque('chemin', 'Indiquez le numéro du chemin rural.');
+      else if (z && z.speciale) marque('lieu', 'Pour ' + i.lieu + ', la livraison se fait sur commande spéciale : appelez-nous au ' + CFG.tel + '.');
       if (sousTotal() < CFG.livraison.minimum) err.push('La livraison commence à ' + euros(CFG.livraison.minimum) + ' de commande (il manque ' + euros(CFG.livraison.minimum - sousTotal()) + ').');
     }
     if (i.nom.length < 2) marque('nom', 'Indiquez votre nom.');
@@ -311,7 +335,7 @@
     titre.textContent = 'Votre commande';
     corps.innerHTML =
       '<div class="recap"><small>' + (i.mode === 'livraison' ? 'Livraison' : 'À emporter') + '</small><b>' + esc(libelleCreneau()) + '</b>' +
-      (i.mode === 'livraison' ? '<span>' + esc(i.adresse) + ', ' + esc(i.cp) + ' ' + esc(i.ville) + '</span>' : '<span>1 bis rue Porte Olivier, place de la Madeleine</span>') + '</div>' +
+      (i.mode === 'livraison' ? '<span>' + esc(i.adresse) + ', ' + esc(i.lieu) + (i.lieu === CFG.livraison.cheminRural ? ' n° ' + esc(i.chemin) : '') + '</span>' : '<span>1 bis rue Porte Olivier, place de la Madeleine</span>') + '</div>' +
       '<div class="recap"><small>Vos coordonnées</small><span>' + esc(i.nom) + ' · ' + esc(i.tel) + '</span>' + (i.commentaire ? '<span>« ' + esc(i.commentaire) + ' »</span>' : '') + '</div>' +
       '<div class="recap"><small>' + nbArticles() + ' article' + (nbArticles() > 1 ? 's' : '') + '</small><div class="recap-lignes">' +
       etat.panier.map(function (l) { var p = CARTE[l.id]; return '<div><span>' + l.qte + ' × ' + esc(p.n) + (l.choix ? ' (' + esc(l.choix) + ')' : '') + '</span><span>' + euros(p.p * l.qte) + '</span></div>'; }).join('') + '</div></div>';
@@ -368,7 +392,7 @@
       creneau: libelleCreneau(),
       nom_client: i.nom,
       telephone_client: i.tel,
-      adresse_livraison: i.mode === 'livraison' ? i.adresse + ', ' + i.cp + ' ' + i.ville : null,
+      adresse_livraison: i.mode === 'livraison' ? i.adresse + ', ' + i.lieu : null,
       commentaire: i.commentaire || '',
     };
   }
@@ -403,7 +427,7 @@
   }
   function demande() {
     var i = etat.infos;
-    return { action: 'payer', appareil: appareil(), mode: i.mode, adresse: i.adresse || '', cp: i.cp || '', ville: i.ville || '',
+    return { action: 'payer', appareil: appareil(), mode: i.mode, adresse: i.adresse || '', lieu: i.lieu || '', chemin: i.chemin || '',
       nom: i.nom, telephone: i.tel, note: i.commentaire || '', creneau: creneauIso(),
       lignes: etat.panier.map(function (l) { return { id: l.id, choix: l.choix, qte: l.qte }; }) };
   }
@@ -508,6 +532,9 @@
   });
   corps.addEventListener('change', function (e) {
     if (e.target.name === 'creneau') lireForm();
+    // Changer de commune change le prix de la livraison (et fait apparaitre le n° de chemin rural).
+    if (e.target.name === 'lieu') { lireForm(); rendre(); }
+    if (e.target.name === 'chemin') { lireForm(); var p = $('.totaux'); if (p) p.outerHTML = totaux(); }
     if (e.target.name === 'moyen') { etat.infos.moyen = e.target.value; garder(); alertePaiement(''); }
   });
 })();
