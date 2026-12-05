@@ -346,14 +346,22 @@
       var especes = CFG.paiement === 'sur_place' || i.reglement === 'especes' || !carteOk;
       if (CFG.paiement === 'stripe') corps.insertAdjacentHTML('beforeend', '<div class="reglements" role="radiogroup" aria-label="Paiement">' +
         '<button type="button" class="reglement' + (especes ? '' : ' actif') + '" data-reglement="ligne" role="radio" aria-checked="' + !especes + '"' + (carteOk ? '' : ' disabled') + '><b>Payer en ligne</b><small>' + (carteOk ? 'Carte, Apple Pay, Google Pay' : 'À partir de ' + euros(CFG.carteMinimum) + ' de commande') + '</small></button>' +
-        '<button type="button" class="reglement' + (especes ? ' actif' : '') + '" data-reglement="especes" role="radio" aria-checked="' + especes + '"><b>Payer sur place</b><small>' + (i.mode === 'livraison' ? 'À la livraison' : 'Au comptoir, en récupérant la commande') + '</small></button></div>');
+        '<button type="button" class="reglement' + (especes ? ' actif' : '') + '" data-reglement="especes" role="radio" aria-checked="' + especes + '"><b>' + (i.mode === 'livraison' ? 'Payer en espèces' : 'Payer sur place') + '</b><small>' + (i.mode === 'livraison' ? 'Au livreur, à la livraison' : 'Au comptoir, en récupérant la commande') + '</small></button></div>');
+      if (especes && i.mode === 'livraison') {
+        // Le livreur n'a pas de terminal (Nicolas, 05/12) : en livraison, c'est en ligne ou en especes.
+        i.moyen = 'especes';
+        corps.insertAdjacentHTML('beforeend', '<div class="especes-note"><b>Vous réglez ' + euros(total) + ' en espèces au livreur</b>' +
+          '<p>Le livreur n’a pas de terminal de carte bancaire : prévoyez l’appoint si possible.' + (carteOk && CFG.paiement === 'stripe' ? ' Pour payer par carte, choisissez « Payer en ligne ».' : '') + ' La commande part en cuisine dès que vous la validez.</p></div><p class="alerte" data-alerte-paiement hidden></p>');
+        pied.innerHTML = totaux() + '<button type="button" class="bouton bouton-or" data-especes>' + ICO.sac + ' Valider ma commande</button>' + cgvOk();
+        return;
+      }
       if (especes) {
-        // En especes ou par carte, au comptoir ou au livreur (Rokib, 27/10) : la cuisine le voit sur la commande.
+        // En especes ou par carte, au comptoir (Rokib, 27/10) : la cuisine le voit sur la commande.
         corps.insertAdjacentHTML('beforeend', '<div class="especes-note"><b>Vous réglez ' + euros(total) + ' sur place</b>' +
           '<div class="segment" role="radiogroup" aria-label="Comment réglez-vous ?">' +
           '<label><input type="radio" name="moyen" value="especes"' + (i.moyen === 'especes' ? ' checked' : '') + '><span>En espèces</span></label>' +
           '<label><input type="radio" name="moyen" value="carte"' + (i.moyen === 'carte' ? ' checked' : '') + '><span>Par carte bancaire</span></label></div>' +
-          '<p>' + (i.mode === 'livraison' ? 'Au livreur, à la livraison.' : 'Au comptoir, quand vous récupérez votre commande.') + ' La commande part en cuisine dès que vous la validez.</p></div><p class="alerte" data-alerte-paiement hidden></p>');
+          '<p>Au comptoir, quand vous récupérez votre commande. La commande part en cuisine dès que vous la validez.</p></div><p class="alerte" data-alerte-paiement hidden></p>');
         pied.innerHTML = totaux() + '<button type="button" class="bouton bouton-or" data-especes>' + ICO.sac + ' Valider ma commande</button>' + cgvOk();
         return;
       }
@@ -365,7 +373,7 @@
     }
     var libelle = CFG.paiement === 'sur_place' ? 'Envoyer ma commande · ' + euros(total) : 'Payer ' + euros(total) + ' par carte';
     pied.innerHTML = totaux() + '<button type="button" class="bouton bouton-or" data-payer>' + (CFG.paiement === 'sur_place' ? ICO.sac : ICO.cadenas) + ' ' + libelle + '</button>' +
-      (CFG.paiement === 'sur_place' ? '<p class="securite">Réglé à la livraison ou au retrait.</p>' : '<p class="securite">' + ICO.cadenas + ' Paiement sécurisé par Stripe · Visa, Mastercard, CB, Apple Pay</p>');
+      (CFG.paiement === 'sur_place' ? '<p class="securite">Réglé en espèces à la livraison, ou au retrait.</p>' : '<p class="securite">' + ICO.cadenas + ' Paiement sécurisé par Stripe · Visa, Mastercard, CB, Apple Pay</p>');
   }
 
   // Avant de payer ou de valider : les conditions de vente, a un clic.
@@ -466,7 +474,7 @@
       });
   }
   function validerEspeces(b) {
-    var moyen = etat.infos.moyen;
+    var moyen = etat.infos.mode === 'livraison' ? 'especes' : etat.infos.moyen;
     if (moyen !== 'especes' && moyen !== 'carte') { alertePaiement('Dites-nous comment vous réglez sur place : en espèces ou par carte bancaire.'); return; }
     b.disabled = true; b.textContent = 'Envoi au restaurant…'; alertePaiement('');
     appelNs(Object.assign(demande(), { mode_paiement: 'especes', moyen_sur_place: moyen }))
@@ -510,7 +518,7 @@
     corps.innerHTML = '<div class="confirme"><div class="confirme-ok" aria-hidden="true">✓</div><p class="confirme-num">Commande n° ' + c.numero + '</p>' +
       '<h3 data-suivi-heure>' + titreHeure(c) + '</h3>' +
       '<p class="confirme-etat" data-suivi-etat></p><p class="confirme-nouvelle" data-suivi-nouvelle hidden>Le restaurant a mis à jour l’heure de votre commande.</p>' +
-      '<p>' + (c.mode === 'livraison' ? 'Le livreur vous appelle en arrivant.' + (especes ? '' : ' Rien à régler à la porte : c’est déjà payé.') : 'À récupérer au 1 bis rue Porte Olivier, place de la Madeleine. Donnez votre numéro au comptoir.') + '</p>' +
+      '<p>' + (c.mode === 'livraison' ? 'Le livreur vous appelle en arrivant.' + (especes ? ' Préparez ' + euros(c.total_cents / 100) + ' en espèces : il n’a pas de terminal de carte.' : ' Rien à régler à la porte : c’est déjà payé.') : 'À récupérer au 1 bis rue Porte Olivier, place de la Madeleine. Donnez votre numéro au comptoir.') + '</p>' +
       '<p class="confirme-total">' + (especes ? 'À régler sur place' + (c.moyen_sur_place === 'carte' ? ' par carte bancaire' : c.moyen_sur_place === 'especes' ? ' en espèces' : '') + ' : ' : 'Payé : ') + euros(c.total_cents / 100) + '</p></div>';
     pied.innerHTML = '<button type="button" class="bouton bouton-ligne" data-fermer-panier>Fermer</button>';
     suivre(c, h0);

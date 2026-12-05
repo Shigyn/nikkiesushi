@@ -89,7 +89,7 @@ export const AVIS = [
 export const FAQ = [
   { q: 'C’est quoi, la cuisine nikkei ?', a: 'Une cuisine née au Pérou à la fin du XIXe siècle, quand des Japonais émigrés ont adapté leurs recettes aux produits locaux : piment péruvien à la place du wasabi, citron vert, mangue, maïs. On la retrouve dans nos sushis nikkei, nos ceviches et nos tacos.' },
   { q: 'Livrez-vous à domicile ?', a: 'Oui, à Béziers et dans les villages autour, pendant nos services du midi et du soir (sauf le lundi et le dimanche midi), à partir de 30 € de commande. Commandez en ligne, choisissez votre heure, et nous vous livrons.' },
-  { q: 'Comment payer ma commande ?', a: 'En ligne par carte bancaire à partir de 30 € de commande, sur une page de paiement sécurisée. Ou sur place, en espèces ou par carte, quel que soit le montant. Votre commande part en cuisine dès qu’elle est payée ou validée.' },
+  { q: 'Comment payer ma commande ?', a: 'En ligne par carte bancaire à partir de 30 € de commande, sur une page de paiement sécurisée. À emporter, vous pouvez aussi régler au comptoir, en espèces ou par carte. En livraison, c’est en ligne ou en espèces au livreur : il n’a pas de terminal de carte. Votre commande part en cuisine dès qu’elle est payée ou validée.' },
   { q: 'Faut-il réserver pour manger sur place ?', a: 'C’est conseillé : la salle compte douze couverts, plus la terrasse sur la place de la Madeleine. Les réservations se font par téléphone au 07 50 65 01 24.' },
   { q: 'Avez-vous des plats végétariens ?', a: 'Oui : Veggie Box, poke veggie, california veggie, spring rolls veggie, maki avocat cheese, guacamole et edamame.' },
   { q: 'Et les allergènes ?', a: 'La liste des allergènes de chaque plat est disponible au restaurant et par téléphone. N’hésitez pas à préciser une allergie dans le commentaire de votre commande.' },
@@ -100,5 +100,5 @@ export const FAQ_LIVRAISON = [
   { q: 'Y a-t-il un minimum de commande ?', a: 'Oui, 30 € pour la livraison. Il n’y a pas de minimum pour une commande à emporter.' },
   { q: 'Combien de temps faut-il compter ?', a: 'Nous préparons tout à la minute. Comptez environ 45 minutes en livraison, 20 minutes à emporter, un peu plus le vendredi et le samedi soir. Vous pouvez aussi choisir votre heure.' },
   { q: 'Puis-je commander à l’avance ?', a: 'Oui. Même quand le restaurant est fermé, vous pouvez commander pour le prochain service et choisir l’heure qui vous arrange.' },
-  { q: 'Comment payer ?', a: 'En ligne, par carte bancaire, au moment de commander. Le livreur n’a rien à encaisser.' },
+  { q: 'Comment payer ?', a: 'En ligne par carte bancaire au moment de commander, ou en espèces au livreur. Il n’a pas de terminal de carte : si vous payez en espèces, prévoyez l’appoint si possible.' },
 ];

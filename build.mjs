@@ -17,7 +17,7 @@ const ICI = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)
 const PROD = process.env.PROD === '1';
 const URL_SITE = PROD ? 'https://www.nikkiesushi.com/' : 'https://shigyn.github.io/nikkiesushi/';
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ICI, '_source', 'photos.json'), 'utf8'));
-const V = '33';
+const V = '34';
 // Paiement Stripe des que la cle publique est donnee (meme schema qu'Anas Grill).
 // Sans cle, le site repasse en apercu et plus rien n'arrive en cuisine : en apercu,
 // on prend toute seule la cle TEST du projet (meme garde-fou qu'Anas Grill, 22/10).
@@ -30,7 +30,7 @@ if (STRIPE_PK) { COMMANDE.paiement = 'stripe'; COMMANDE.stripePk = STRIPE_PK; }
 if (PROD && COMMANDE.paiement === 'apercu') COMMANDE.paiement = 'sur_place';
 const EN_LIGNE = COMMANDE.paiement === 'stripe';
 if (!EN_LIGNE) {
-  const SUR_PLACE = 'Sur place : en espèces ou par carte bancaire, au comptoir en récupérant votre commande ou au livreur. Votre commande part en cuisine dès que vous la validez.';
+  const SUR_PLACE = 'Sur place : au comptoir en récupérant votre commande, en espèces ou par carte bancaire ; en livraison, en espèces au livreur (il n’a pas de terminal de carte). Votre commande part en cuisine dès que vous la validez.';
   for (const f of [...FAQ, ...FAQ_LIVRAISON]) if (/^Comment payer/.test(f.q)) f.a = SUR_PLACE;
 }
 
@@ -295,7 +295,7 @@ const etat = () => `<p class="etat" data-etat-ouverture><i></i><span>12h – 14h
 
 const modes = (r) => `
 <div class="modes">
-  <a class="mode reveler" href="${r}livraison-sushi-beziers/">${I.scooter}<b>Livraison</b><span>${SANS_LIV ? 'Suspendue quelques jours, le temps de la mettre à jour.' : `Béziers et alentours, dès ${COMMANDE.livraison.minimum} €. ${EN_LIGNE ? 'Payé en ligne, rien à régler à la porte.' : 'Réglé à la livraison, en espèces ou par carte.'}`}</span></a>
+  <a class="mode reveler" href="${r}livraison-sushi-beziers/">${I.scooter}<b>Livraison</b><span>${SANS_LIV ? 'Suspendue quelques jours, le temps de la mettre à jour.' : `Béziers et alentours, dès ${COMMANDE.livraison.minimum} €. ${EN_LIGNE ? 'Payé en ligne, ou en espèces au livreur.' : 'Réglé à la livraison, en espèces.'}`}</span></a>
   <a class="mode reveler" href="${r}carte/">${I.sac}<b>À emporter</b><span>Commandez, choisissez l’heure, passez récupérer : c’est prêt.</span></a>
   <a class="mode reveler" href="${r}restaurant/">${I.table}<b>Sur place</b><span>12 couverts et une terrasse sur la place. Réservation au ${E.tel}.</span></a>
 </div>`;
@@ -592,7 +592,7 @@ ajouter('cgv/', {
   <h2>1. Objet</h2><p>Les présentes conditions régissent les commandes passées sur ce site auprès de ${E.raison}, ${E.rue}, ${E.codePostal} ${E.ville}, SIRET ${E.siret}.</p>
   <h2>2. Commandes</h2><p>Les commandes sont acceptées pendant les horaires d’ouverture, ou à l’avance pour un service à venir. Le restaurant peut refuser une commande en cas d’affluence ou de rupture d’un produit ; le client en est alors informé et, s’il a payé, intégralement remboursé.</p>
   <h2>3. Prix</h2><p>Les prix sont indiqués en euros, toutes taxes comprises. Ceux en vigueur au moment de la commande s’appliquent.</p>
-  <h2>4. Paiement</h2><p>${EN_LIGNE ? 'Le paiement s’effectue en ligne par carte bancaire au moment de la commande, à partir de ' + COMMANDE.carteMinimum + ' € de commande, sur une page sécurisée opérée par Stripe, ou sur place si le client le choisit. Le restaurant n’a jamais accès aux numéros de carte. Une commande payée en ligne n’est transmise en cuisine qu’une fois le paiement accepté.' : 'Le paiement s’effectue sur place, en espèces ou par carte bancaire : au comptoir lors du retrait, ou au livreur à la livraison. La commande est transmise en cuisine dès sa validation sur le site.'}</p>
+  <h2>4. Paiement</h2><p>${EN_LIGNE ? 'Le paiement s’effectue en ligne par carte bancaire au moment de la commande, à partir de ' + COMMANDE.carteMinimum + ' € de commande, sur une page sécurisée opérée par Stripe, ou sur place si le client le choisit : au comptoir en espèces ou par carte, ou en espèces uniquement auprès du livreur pour une livraison. Le restaurant n’a jamais accès aux numéros de carte. Une commande payée en ligne n’est transmise en cuisine qu’une fois le paiement accepté.' : 'Le paiement s’effectue sur place, en espèces ou par carte bancaire : au comptoir lors du retrait, ou uniquement en espèces auprès du livreur à la livraison. La commande est transmise en cuisine dès sa validation sur le site.'}</p>
   <h2>5. Livraison et retrait</h2><p>${SANS_LIV ? 'La livraison est momentanément suspendue. ' : ''}La livraison est assurée à Béziers et dans les communes proposées lors de la commande, à partir de ${COMMANDE.livraison.minimum} € de commande. Les frais de livraison dépendent de la commune et sont indiqués avant la validation. Les communes plus éloignées sont livrées sur commande spéciale, par téléphone. Les délais sont indicatifs. Pour un retrait, la commande est à récupérer au restaurant à l’heure choisie.</p>
   <h2>6. Droit de rétractation</h2><p>Conformément à l’article L221-28 du Code de la consommation, le droit de rétractation ne s’applique pas aux denrées alimentaires susceptibles de se détériorer rapidement.</p>
   <h2>7. Allergènes</h2><p>La liste des allergènes de chaque plat est disponible au restaurant et par téléphone. Le client signale toute allergie dans le commentaire de sa commande.</p>
