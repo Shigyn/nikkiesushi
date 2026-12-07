@@ -17,7 +17,7 @@ const ICI = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)
 const PROD = process.env.PROD === '1';
 const URL_SITE = PROD ? 'https://www.nikkiesushi.com/' : 'https://shigyn.github.io/nikkiesushi/';
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ICI, '_source', 'photos.json'), 'utf8'));
-const V = '34';
+const V = '35';
 // Paiement Stripe des que la cle publique est donnee (meme schema qu'Anas Grill).
 // Sans cle, le site repasse en apercu et plus rien n'arrive en cuisine : en apercu,
 // on prend toute seule la cle TEST du projet (meme garde-fou qu'Anas Grill, 22/10).
@@ -236,7 +236,7 @@ ${corps(r)}
 
 /* ---------------- blocs ---------------- */
 const badges = (i) => [i.maison ? '<span class="badge badge-maison">Spécialité de la maison</span>' : '', i.sig ? '<span class="badge badge-nikkei">Nikkei</span>' : '', i.vg ? '<span class="badge badge-vg">Végétarien</span>' : '', i.midi ? '<span class="badge badge-midi">Le midi</span>' : ''].join('');
-const boutonAjout = (i) => (i.alcool && SANS_LIV) ? '<span class="plat-sur-place">Sur place</span>' : `<button type="button" class="ajouter" data-ajouter="${i.id}" aria-label="Ajouter ${esc(i.n)} à la commande">${I.plus}</button>`;
+const boutonAjout = (i) => (i.salle || (i.alcool && SANS_LIV)) ? '<span class="plat-sur-place">Sur place</span>' : `<button type="button" class="ajouter" data-ajouter="${i.id}" aria-label="Ajouter ${esc(i.n)} à la commande">${I.plus}</button>`;
 
 const carteVedette = (r, id) => {
   const i = plat(id);
@@ -596,7 +596,7 @@ ajouter('cgv/', {
   <h2>5. Livraison et retrait</h2><p>${SANS_LIV ? 'La livraison est momentanément suspendue. ' : ''}La livraison est assurée à Béziers et dans les communes proposées lors de la commande, à partir de ${COMMANDE.livraison.minimum} € de commande. Les frais de livraison dépendent de la commune et sont indiqués avant la validation. Les communes plus éloignées sont livrées sur commande spéciale, par téléphone. Les délais sont indicatifs. Pour un retrait, la commande est à récupérer au restaurant à l’heure choisie.</p>
   <h2>6. Droit de rétractation</h2><p>Conformément à l’article L221-28 du Code de la consommation, le droit de rétractation ne s’applique pas aux denrées alimentaires susceptibles de se détériorer rapidement.</p>
   <h2>7. Allergènes</h2><p>La liste des allergènes de chaque plat est disponible au restaurant et par téléphone. Le client signale toute allergie dans le commentaire de sa commande.</p>
-  <h2>8. Alcool</h2><p>La vente d’alcool est interdite aux mineurs. Les boissons alcoolisées ne sont pas vendues à emporter.</p>
+  <h2>8. Alcool</h2><p>La vente d’alcool est interdite aux mineurs. Les boissons alcoolisées ne sont pas vendues à emporter, et le vin au verre est servi au restaurant uniquement.</p>
   <h2>9. Réclamations</h2><p>Toute réclamation se fait par téléphone au ${E.tel} ou par e-mail à ${E.email}, de préférence le jour même. En cas de litige, le client peut recourir gratuitement à un médiateur de la consommation, dont les coordonnées lui sont communiquées sur simple demande.</p>
 </div></section>`,
 });
@@ -624,7 +624,7 @@ for (const [ch, o] of PAGES) {
   fs.writeFileSync(path.join(ICI, ch, 'index.html'), page(ch, o));
 }
 // La carte pour le panier : ce que commande.js doit savoir de chaque plat.
-const pourPanier = Object.fromEntries(TOUS.map((i) => [i.id, { n: i.n, p: i.p, ...(i.q ? { q: i.q } : {}), ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.alcool ? { alcool: 1 } : {}), ...(i.photo ? { photo: i.photo } : {}) }]));
+const pourPanier = Object.fromEntries(TOUS.filter((i) => !i.salle).map((i) => [i.id, { n: i.n, p: i.p, ...(i.q ? { q: i.q } : {}), ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.alcool ? { alcool: 1 } : {}), ...(i.photo ? { photo: i.photo } : {}) }]));
 fs.writeFileSync(path.join(ICI, 'assets', 'carte.json'), JSON.stringify(pourPanier));
 // L'espace pro (cuisine + gestion) : page a part, jamais indexee, sans mesure.
 fs.mkdirSync(path.join(ICI, 'espace'), { recursive: true });
@@ -667,8 +667,10 @@ const DOSSIER_NS = path.join(ICI, '..', 'supabase-functions', 'supabase', 'funct
 fs.mkdirSync(DOSSIER_NS, { recursive: true });
 fs.writeFileSync(path.join(DOSSIER_NS, 'ns-carte.ts'), '// Genere par nikkie-sushi/build.mjs — ne pas modifier a la main.\nexport const CARTE: any = ' + JSON.stringify({
   reglages: { horaires: HORAIRES, livraison: COMMANDE.livraison, retrait: COMMANDE.retrait, pas: COMMANDE.pas, avanceParCreneau: 3, ouvertureCommandes: COMMANDE.ouvertureCommandes, carteMinimum: COMMANDE.carteMinimum },
-  plats: Object.fromEntries(TOUS.map((i) => [i.id, { n: i.n, p: i.p, ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.alcool ? { alcool: 1 } : {}) }])),
-  categories: TOUS.map((i) => ({ id: i.id, n: i.n })),
+  // Le nom vu en cuisine porte la portion (« Sashimi saumon (5 pièces) ») : 2 × = 10 pièces, sans doute possible.
+  // Les plats servis en salle seulement (verre de vin) n'existent pas pour le serveur : refusés en ligne.
+  plats: Object.fromEntries(TOUS.filter((i) => !i.salle).map((i) => [i.id, { n: /pièce/.test(i.q || '') ? `${i.n} (${i.q})` : i.n, p: i.p, ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.alcool ? { alcool: 1 } : {}) }])),
+  categories: TOUS.filter((i) => !i.salle).map((i) => ({ id: i.id, n: i.n })),
 }) + ';\n');
 fs.writeFileSync(path.join(ICI, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${PAGES.filter(([ch]) => !/cgv|confidentialite|mentions/.test(ch)).map(([ch]) => `  <url><loc>${abs(ch)}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(ICI, 'robots.txt'), PROD ? `User-agent: *\nAllow: /\n\nSitemap: ${URL_SITE}sitemap.xml\n` : `# Apercu : pas d'indexation avant la mise en ligne.\nUser-agent: *\nDisallow: /\n`);

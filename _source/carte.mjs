@@ -7,7 +7,8 @@
 //  Champs : id (stable : sert au panier, puis a la correspondance avec
 //  la table `produits` apres signature), n nom, p prix TTC, d
 //  composition, s sauces, q portion, photo, choix (variante a choisir),
-//  midi (servi le midi seulement), sig (creation Nikkei), vg (vegetarien).
+//  midi (servi le midi seulement), sig (creation Nikkei), vg (vegetarien),
+//  salle (servi au restaurant seulement : jamais commandable en ligne).
 // ===================================================================
 
 export const CARTE = [
@@ -163,7 +164,7 @@ export const CARTE = [
     ],
   },
   {
-    id: 'boissons', nom: 'Boissons', intro: 'Bières et vin : servis au restaurant, pas à emporter.',
+    id: 'boissons', nom: 'Boissons', intro: 'Bières : en livraison seulement, pas à emporter. Vin au verre : au restaurant uniquement.',
     items: [
       { id: 'jus-passion', n: 'Jus passion, ananas ou mangue', p: 5, q: '31 cl', choix: ['Passion', 'Ananas', 'Mangue'] },
       { id: 'jus-litchi', n: 'Jus de litchi', p: 5, q: '31 cl' },
@@ -174,7 +175,7 @@ export const CARTE = [
       { id: 'san-pellegrino', n: 'San Pellegrino', p: 2, q: '50 cl' },
       { id: 'biere-asahi', n: 'Bière Asahi', p: 4.5, q: '33 cl · 5 % vol.', alcool: true },
       { id: 'biere-kirin', n: 'Bière Kirin', p: 4.5, q: '33 cl · 5 % vol.', alcool: true },
-      { id: 'vin-verre', n: 'Verre de vin', p: 4.5, choix: ['Rouge cabernet', 'Rosé pinot noir', 'Blanc chardonnay'], alcool: true },
+      { id: 'vin-verre', n: 'Verre de vin', p: 4.5, choix: ['Rouge cabernet', 'Rosé pinot noir', 'Blanc chardonnay'], alcool: true, salle: true },
       { id: 'the-vert', n: 'Thé vert', p: 3 },
       { id: 'cafe-expresso', n: 'Café expresso', p: 2 },
       { id: 'cafe-allonge', n: 'Café allongé', p: 2.1 },
