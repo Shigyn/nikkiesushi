@@ -355,7 +355,7 @@ p { margin: 0 0 1em; }
 .tete-service::before, .tete-page::before { background: var(--vagues-noir); background-size: 54px 27px; -webkit-mask-image: radial-gradient(50% 80% at 100% 0%, #000, transparent 75%); mask-image: radial-gradient(50% 80% at 100% 0%, #000, transparent 75%); }
 .section-encre > .cadre, .tete-service > .cadre, .tete-page > .cadre { position: relative; z-index: 1; }
 .tete-service-photo { position: relative; z-index: 1; }
-.tete-service-in::after { content: ''; position: absolute; right: -4%; top: 50%; width: min(560px, 52%); aspect-ratio: 1; transform: translateY(-50%); background: url(../photos/deco-enso.png) center / contain no-repeat; opacity: .45; pointer-events: none; }
+.tete-service-in::after { content: ''; position: absolute; right: -4%; top: 50%; width: min(560px, 52%); aspect-ratio: 1; transform: translateY(-50%); background: url(../photos/deco-enso.webp) center / contain no-repeat; opacity: .45; pointer-events: none; }
 .tete-service-in { position: relative; }
 .tete-service-in > div, .hero-texte { position: relative; z-index: 1; }
 .appel { position: relative; overflow: hidden; }
@@ -387,7 +387,7 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 90; pointer-event
 
 /* Les vignettes de la carte : un cadre pour chaque plat. */
 .plat-vignette.vide { display: grid; place-items: center; position: relative; background: radial-gradient(circle at 35% 25%, var(--carte-2), var(--encre) 75%); color: var(--or); }
-.plat-vignette.vide::before { content: ''; position: absolute; inset: 11px; background: url(../photos/deco-enso.png) center / contain no-repeat; opacity: .32; }
+.plat-vignette.vide::before { content: ''; position: absolute; inset: 11px; background: url(../photos/deco-enso.webp) center / contain no-repeat; opacity: .32; }
 .plat-vignette.vide svg { width: 38px; height: 38px; opacity: .75; position: relative; }
 
 /* ---------- apparitions ---------- */

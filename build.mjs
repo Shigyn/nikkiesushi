@@ -17,7 +17,7 @@ const ICI = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)
 const PROD = process.env.PROD === '1';
 const URL_SITE = PROD ? 'https://www.nikkiesushi.com/' : 'https://shigyn.github.io/nikkiesushi/';
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ICI, '_source', 'photos.json'), 'utf8'));
-const V = '35';
+const V = '36';
 // Paiement Stripe des que la cle publique est donnee (meme schema qu'Anas Grill).
 // Sans cle, le site repasse en apercu et plus rien n'arrive en cuisine : en apercu,
 // on prend toute seule la cle TEST du projet (meme garde-fou qu'Anas Grill, 22/10).
@@ -147,7 +147,7 @@ ${PROD ? '' : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="can
 
 <header class="entete" data-entete>
   <div class="entete-in">
-    <a class="marque" href="${accueil}" aria-label="Nikkie Sushi, accueil"><img src="${r}photos/logo-mot.png" alt="Nikkie Sushi" width="352" height="200"></a>
+    <a class="marque" href="${accueil}" aria-label="Nikkie Sushi, accueil"><img src="${r}photos/logo-mot.webp" alt="Nikkie Sushi" width="352" height="200"></a>
     <nav class="nav" aria-label="Navigation principale">
       ${NAV.map(([ch, t]) => `<a href="${r}${ch}"${actif(ch)}>${t}</a>`).join('\n      ')}
       <a href="${r}#infos">Horaires &amp; accès</a>
@@ -302,7 +302,7 @@ const modes = (r) => `
 
 const appel = (r, titre = 'Une envie de sushis ?') => `
 <section class="appel">
-  <img class="deco deco-sakura-appel" src="${r}photos/deco-sakura.png" alt="" aria-hidden="true" width="1100" height="760" loading="lazy">
+  <img class="deco deco-sakura-appel" src="${r}photos/deco-sakura.webp" alt="" aria-hidden="true" width="1100" height="760" loading="lazy">
   <div class="cadre appel-in reveler">
     <h2>${titre}</h2>
     <p>Commandez en ligne en deux minutes : ${SANS_LIV ? 'prêt à emporter' : 'livré à Béziers ou prêt à emporter'}, à l’heure que vous choisissez.</p>
@@ -335,7 +335,7 @@ ajouter('', {
   classe: 'accueil',
   corps: (r) => `
 <section class="hero">
-  <img class="deco deco-sakura-hero" src="${r}photos/deco-sakura.png" alt="" aria-hidden="true" width="1100" height="760">
+  <img class="deco deco-sakura-hero" src="${r}photos/deco-sakura.webp" alt="" aria-hidden="true" width="1100" height="760">
   <div class="cadre hero-in">
     <div class="hero-texte">
       <p class="surtitre hero-anim">${I.pin} Place de la Madeleine · Béziers</p>
@@ -351,7 +351,7 @@ ajouter('', {
       </div>
     </div>
     <div class="hero-visuel hero-anim">
-      <img class="deco deco-enso" src="${r}photos/deco-enso.png" alt="" aria-hidden="true" width="900" height="891">
+      <img class="deco deco-enso" src="${r}photos/deco-enso.webp" alt="" aria-hidden="true" width="900" height="891">
       <span class="kanji" aria-hidden="true">日系</span>
       <div class="hero-photo">${img(r, 'nikki-box-terrasse-madeleine', 'La Nikki Box servie en terrasse, face à l’église de la Madeleine à Béziers', { eager: true, sizes: '(min-width: 900px) 42vw, 100vw' })}</div>
       <div class="hero-fiche">
