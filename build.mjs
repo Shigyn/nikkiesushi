@@ -516,7 +516,7 @@ ${appel(r, SANS_LIV ? 'Une envie de sushis ?' : 'On vous livre ce soir ?')}`,
 
 ajouter('restaurant/', {
   titre: 'Le restaurant — Cuisine nikkei, place de la Madeleine',
-  description: 'Nikkie Sushi, le premier restaurant nikkei de Béziers : Rokib en cuisine, Laura en salle, 12 couverts et une terrasse face à l’église de la Madeleine. Réservation par téléphone.',
+  description: 'Nikkie Sushi, premier restaurant nikkei de Béziers : 12 couverts et une terrasse face à l’église de la Madeleine. Réservation par téléphone.',
   ariane: [['Le restaurant', 'restaurant/']],
   schemas: [fil([['Le restaurant', 'restaurant/']])],
   image: 'california-veggie-eglise-madeleine',
