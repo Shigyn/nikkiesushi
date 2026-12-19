@@ -479,5 +479,57 @@
   "l": 800,
   "h": 800,
   "unsplash": "1789977968137-67d77ef9b439"
+ },
+ "tacos-nikkei-terrasse-madeleine": {
+  "l": 1536,
+  "h": 2048
+ },
+ "tacos-nikkei-saumon": {
+  "l": 614,
+  "h": 615
+ },
+ "tacos-nikkei-thon": {
+  "l": 614,
+  "h": 615
+ },
+ "tacos-nikkei-daurade": {
+  "l": 615,
+  "h": 615
+ },
+ "samba-tuna-peruano-thon": {
+  "l": 1536,
+  "h": 1290
+ },
+ "samba-exotic-maracuja": {
+  "l": 1536,
+  "h": 1290
+ },
+ "donburi-poulet-grille": {
+  "l": 1536,
+  "h": 1311
+ },
+ "sushi-mix-saumon-thon-daurade": {
+  "l": 1446,
+  "h": 1229
+ },
+ "nikkie-pink-saumon-snacke": {
+  "l": 1366,
+  "h": 1229
+ },
+ "duo-box-plateau-sushi": {
+  "l": 1536,
+  "h": 1311
+ },
+ "spicy-dragon-crevette-tempura": {
+  "l": 1536,
+  "h": 1495
+ },
+ "salade-de-chou-japonais": {
+  "l": 1321,
+  "h": 1106
+ },
+ "nikkie-truffe-daurade": {
+  "l": 1536,
+  "h": 1106
  }
 }

@@ -17,7 +17,7 @@ export const CARTE = [
     items: [
       { id: 'premium-salmon-box', n: 'Premium Salmon Box', p: 25, d: '8 Nikkie Pink, 8 Samba Exotic, 2 sushi saumon, 2 sushi saumon nikkei', sig: true },
       { id: 'nikkie-maki', n: 'Nikkie Maki', p: 13, d: '6 maki saumon, 6 maki thon, 6 maki avocat cheese' },
-      { id: 'sushi-mix', n: 'Sushi Mix', p: 12, d: '2 sushi saumon, 2 sushi thon, 2 sushi daurade' },
+      { id: 'sushi-mix', n: 'Sushi Mix', p: 12, d: '2 sushi saumon, 2 sushi thon, 2 sushi daurade', photo: 'sushi-mix-saumon-thon-daurade' },
       { id: 'nikkie-california-maki', n: 'Nikkie California Maki', p: 15, d: '8 california saumon avocat, 6 maki avocat cheese, 6 maki thon spicy' },
       { id: 'oignon-dream', n: 'Oignon Dream', p: 14, d: '8 crispy onion saumon avocat, 8 crispy onion poulet avocat', s: ['teriyaki', 'spicy mayo'] },
       { id: 'veggie-box', n: 'Veggie Box', p: 17, d: '8 california veggie, 8 spring rolls veggie, 6 maki avocat cheese', s: ['spicy mayo'], vg: true },
@@ -28,7 +28,7 @@ export const CARTE = [
   {
     id: 'box', nom: 'Box à partager', intro: 'Pour deux, ou pour une tablée.',
     items: [
-      { id: 'duo-box', n: 'Duo Box', p: 42, d: '6 cheesy fondant, 8 spring rolls veggie, 6 maki avocat cheese, 8 california saumon avocat, 8 Samba Takuan, 2 sushi saumon, 2 sushi thon' },
+      { id: 'duo-box', n: 'Duo Box', p: 42, d: '6 cheesy fondant, 8 spring rolls veggie, 6 maki avocat cheese, 8 california saumon avocat, 8 Samba Takuan, 2 sushi saumon, 2 sushi thon', photo: 'duo-box-plateau-sushi' },
       { id: 'nikki-box', n: 'Nikki Box', p: 60, attente: 60, d: '6 maki avocat cheese, 8 Nikkie Pink, 8 Samba Exotic, 8 Samba Tuna Peruano, 8 Samba Rocoto, 2 sushi saumon nikkei, 2 sushi thon nikkei', photo: 'nikki-box-terrasse-madeleine', sig: true },
     ],
   },
@@ -44,11 +44,11 @@ export const CARTE = [
   {
     id: 'nikkei-rolls', nom: 'Nikkei rolls', intro: 'Les créations du chef, entre cuisine japonaise et péruvienne. 8 pièces.',
     items: [
-      { id: 'nikkie-truffe', n: 'Nikkie Truffe', p: 16, q: '8 pièces', d: 'Ebi fry, daurade, concombre, carotte, carpaccio de truffe d’été, mayonnaise, ciboulette', s: ['teriyaki', 'huile à la truffe', 'mayonnaise ciboulette'], photo: 'nikkie-truffe', sig: true },
-      { id: 'samba-tuna-peruano', n: 'Samba Tuna Peruano', p: 13, q: '8 pièces', d: 'Thon, avocat, concombre, oignons frits, oignons nouveaux', s: ['teriyaki', 'spicy mayo'], photo: 'samba-tuna-peruano', sig: true },
-      { id: 'nikkie-pink', n: 'Nikkie Pink', p: 13, q: '8 pièces', d: 'Saumon, saumon snacké, pickles de légumes, cream cheese, wasabi mariné, graines de sésame', s: ['mangue miso', 'mayonnaise'], photo: 'nikkie-pink', sig: true },
-      { id: 'samba-exotic', n: 'Samba Exotic', p: 12.9, q: '8 pièces', d: 'Avocat, crevette tempura, saumon snacké, oignon nouveau, épices japonaises (shichimi)', s: ['maracuja'], sig: true },
-      { id: 'spicy-dragon-tempura', n: 'Spicy Dragon Tempura', p: 12.5, q: '8 pièces', d: 'Crevette tempura, avocat', s: ['spicy mayo', 'teriyaki'] },
+      { id: 'nikkie-truffe', n: 'Nikkie Truffe', p: 16, q: '8 pièces', d: 'Ebi fry, daurade, concombre, carotte, carpaccio de truffe d’été, mayonnaise, ciboulette', s: ['teriyaki', 'huile à la truffe', 'mayonnaise ciboulette'], photo: 'nikkie-truffe-daurade', sig: true },
+      { id: 'samba-tuna-peruano', n: 'Samba Tuna Peruano', p: 13, q: '8 pièces', d: 'Thon, avocat, concombre, oignons frits, oignons nouveaux', s: ['teriyaki', 'spicy mayo'], photo: 'samba-tuna-peruano-thon', sig: true },
+      { id: 'nikkie-pink', n: 'Nikkie Pink', p: 13, q: '8 pièces', d: 'Saumon, saumon snacké, pickles de légumes, cream cheese, wasabi mariné, graines de sésame', s: ['mangue miso', 'mayonnaise'], photo: 'nikkie-pink-saumon-snacke', sig: true },
+      { id: 'samba-exotic', n: 'Samba Exotic', p: 12.9, q: '8 pièces', d: 'Avocat, crevette tempura, saumon snacké, oignon nouveau, épices japonaises (shichimi)', s: ['maracuja'], sig: true, photo: 'samba-exotic-maracuja' },
+      { id: 'spicy-dragon-tempura', n: 'Spicy Dragon Tempura', p: 12.5, q: '8 pièces', d: 'Crevette tempura, avocat', s: ['spicy mayo', 'teriyaki'], photo: 'spicy-dragon-crevette-tempura' },
       { id: 'samba-rocoto', n: 'Samba Rocoto', p: 12, q: '8 pièces', d: 'Crispy chicken, concombre, guacamole, piment rouge, graines de sésame, pousses de moutarde', s: ['spicy mayo', 'teriyaki'], sig: true },
       { id: 'samba-takuan', n: 'Samba Takuan', p: 11.5, q: '8 pièces', d: 'Saumon, radis japonais mariné, graines de sésame, coriandre, noisettes', s: ['mangue miso'] },
     ],
@@ -62,9 +62,9 @@ export const CARTE = [
       { id: 'sushi-saumon', n: 'Sushi saumon', p: 4.5, q: '2 pièces' },
       { id: 'sushi-thon', n: 'Sushi thon', p: 5, q: '2 pièces' },
       { id: 'sushi-daurade', n: 'Sushi daurade', p: 5.5, q: '2 pièces' },
-      { id: 'tacos-saumon', maison: true, n: 'Tacos saumon', p: 12.5, q: '3 pièces', d: 'Saumon, grenade, concombre, oignons rouges', s: ['spicy mayo'], sig: true },
-      { id: 'tacos-thon', maison: true, n: 'Tacos thon', p: 13, q: '3 pièces', d: 'Thon, concombre, oignon rouge, ciboulette, graines de sésame', s: ['soja yuzu'], sig: true },
-      { id: 'tacos-daurade', maison: true, n: 'Tacos daurade', p: 13, q: '3 pièces', d: 'Daurade, mangue, oignons rouges, piment rouge', s: ['maracuja'], sig: true },
+      { id: 'tacos-saumon', maison: true, n: 'Tacos saumon', p: 12.5, q: '3 pièces', d: 'Saumon, grenade, concombre, oignons rouges', s: ['spicy mayo'], sig: true, photo: 'tacos-nikkei-saumon' },
+      { id: 'tacos-thon', maison: true, n: 'Tacos thon', p: 13, q: '3 pièces', d: 'Thon, concombre, oignon rouge, ciboulette, graines de sésame', s: ['soja yuzu'], sig: true, photo: 'tacos-nikkei-thon' },
+      { id: 'tacos-daurade', maison: true, n: 'Tacos daurade', p: 13, q: '3 pièces', d: 'Daurade, mangue, oignons rouges, piment rouge', s: ['maracuja'], sig: true, photo: 'tacos-nikkei-daurade' },
     ],
   },
   {
@@ -112,7 +112,7 @@ export const CARTE = [
     id: 'donburi-nouilles', nom: 'Donburi & nouilles', intro: 'Les plats chauds.',
     items: [
       { id: 'donburi-chicken-balls', n: 'Donburi chicken balls', p: 14, d: 'Boulettes de poulet, riz, pickles de carotte, poivrons rouges, oignons rouges, graines de sésame, oignons nouveaux', s: ['donburi'] },
-      { id: 'donburi-chicken-grilled', n: 'Donburi chicken grilled', p: 15, d: 'Poulet grillé, riz, pickles de carotte, poivrons rouges, oignons rouges, graines de sésame, oignons nouveaux', s: ['donburi'] },
+      { id: 'donburi-chicken-grilled', n: 'Donburi chicken grilled', p: 15, d: 'Poulet grillé, riz, pickles de carotte, poivrons rouges, oignons rouges, graines de sésame, oignons nouveaux', s: ['donburi'], photo: 'donburi-poulet-grille' },
       { id: 'donburi-salmon', n: 'Donburi salmon', p: 18, d: 'Saumon, riz, pickles de carotte, poivrons rouges, oignons rouges, graines de sésame, oignons nouveaux', s: ['donburi'] },
       { id: 'yakisoba-poulet', n: 'Yakisoba poulet', p: 15, d: 'Nouilles sautées, légumes croquants, poulet, sauce yakisoba' },
       { id: 'yakisoba-saumon', n: 'Yakisoba saumon', p: 18, d: 'Nouilles sautées, légumes croquants, saumon, sauce yakisoba' },
@@ -144,7 +144,7 @@ export const CARTE = [
       { id: 'edamame', n: 'Edamame', p: 3.5, choix: ['Nature', 'Spicy'], vg: true },
       { id: 'soupe-miso', n: 'Soupe miso', p: 3.5, d: 'Tofu, algues, ciboulette', vg: true },
       { id: 'soupe-miso-saumon', n: 'Soupe miso saumon', p: 4.5, d: 'Tofu, algues, ciboulette, saumon' },
-      { id: 'salade-chou', n: 'Salade de chou', p: 2.5, d: 'Chou japonais, vinaigrette, sésame', vg: true },
+      { id: 'salade-chou', n: 'Salade de chou', p: 2.5, d: 'Chou japonais, vinaigrette, sésame', vg: true, photo: 'salade-de-chou-japonais' },
       { id: 'salade-chou-crevettes', n: 'Salade de chou crevettes', p: 4.5, d: 'Chou japonais, vinaigrette, sésame, crevettes' },
       { id: 'salade-wakame', n: 'Salade wakamé', p: 4.5, d: 'Algues, huile de sésame', vg: true },
       { id: 'riz-nature', n: 'Riz nature', p: 2.5, vg: true },

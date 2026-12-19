@@ -381,7 +381,7 @@ ${bandeauSaveurs()}
   <div class="cadre histoire">
     <div class="histoire-photos reveler">
       <figure class="histoire-a">${img(r, 'sushi-nikkei-saumon-thon-daurade', 'Sushis nikkei saumon, thon et daurade en terrasse', { sizes: '(min-width: 900px) 30vw, 70vw' })}</figure>
-      <figure class="histoire-b">${img(r, 'nikkie-truffe-ardoise', 'Nikkie Truffe dressés sur ardoise', { sizes: '(min-width: 900px) 22vw, 50vw' })}</figure>
+      <figure class="histoire-b">${img(r, 'tacos-nikkei-terrasse-madeleine', 'Tacos nikkei saumon, thon et daurade en terrasse, face à l’église de la Madeleine', { sizes: '(min-width: 900px) 22vw, 50vw' })}</figure>
     </div>
     <div class="histoire-texte reveler">
       <p class="surtitre">Cuisine nikkei</p>
