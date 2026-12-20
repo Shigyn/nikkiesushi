@@ -254,9 +254,11 @@
     return H.services(d, 3).filter(function (s) { return H.quand(s, d) === 'aujourd’hui' && !serviceSansLivraison(s, mode) && (!midiSeul || s.debut < 900); }).map(function (s) {
       var depart = s.enCours ? now + delai : s.debut + delai;
       var t = Math.ceil(depart / pas) * pas, liste = [];
-      for (; t <= s.fin; t += pas) liste.push(t);
+      // Livraison bloquee jusqu'a une heure precise (`depuis`) : on saute les creneaux d'avant.
+      var depuis = mode === 'livraison' && CFG.livraison.depuis ? Date.parse(CFG.livraison.depuis) : 0;
+      for (; t <= s.fin; t += pas) if (new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t).getTime() >= depuis) liste.push(t);
       var nom = (H.quand(s, d) === 'aujourd’hui' ? (s.debut < 900 ? 'Ce midi' : 'Ce soir') : H.quand(s, d).replace(/^./, function (c) { return c.toUpperCase(); }) + (s.debut < 900 ? ' midi' : ' soir'));
-      return { s: s, nom: nom, liste: liste, asap: s.enCours && liste.length > 0 };
+      return { s: s, nom: nom, liste: liste, asap: s.enCours && liste.length > 0 && d.getTime() + delai * 60000 >= depuis };
     }).filter(function (g) { return g.liste.length; });
   }
   function rendreInfos() {

@@ -61,6 +61,8 @@ export const COMMANDE = {
   // Pas de livraison offerte (Nicolas, 19/11 : on suit le tableau). Zones 6 et 7 : commande speciale, par telephone.
   // Beziers : chemins ruraux de la liste `cheminsZone1` en zone 1, les autres en zone 2.
   livraison: {
+    // Pas de livraison avant cette heure (parade de Noel, 20/12). Passee, elle n'a plus d'effet.
+    depuis: '2026-12-20T20:00:00+01:00',
     suspendue: false, minimum: 30, delaiMin: 45, joursSans: [1], servicesSans: [[0, 'midi']],
     cheminRural: 'Béziers – chemin rural',
     cheminsZone1: [1, 2, 3, 12, 13, 18, 19, 21, 22, 29, 31, 53, 93, 94, 96, 100, 101, 102, 103, 104, 105, 106, 114, 123, 136, 137, 145, 156],
@@ -105,6 +107,6 @@ export const FAQ_LIVRAISON = [
 
 // Petit bandeau en haut de toutes les pages. Il disparait tout seul a l'heure « jusqua ».
 export const ANNONCE = {
-  texte: 'Parade de Noël aujourd’hui : les livraisons peuvent prendre un peu de retard.',
+  texte: 'Parade de Noël : livraisons à partir de 20 h ce soir, avec un peu de retard possible.',
   jusqua: '2026-12-21T02:00:00+01:00',
 };
