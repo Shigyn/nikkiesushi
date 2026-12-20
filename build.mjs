@@ -9,7 +9,7 @@
 // ===================================================================
 import fs from 'node:fs';
 import path from 'node:path';
-import { ENTREPRISE as E, HORAIRES, HORAIRES_TEXTE, HORAIRES_SCHEMA, COMMANDE, AVIS, FAQ, FAQ_LIVRAISON } from './_source/contenu.mjs';
+import { ENTREPRISE as E, HORAIRES, HORAIRES_TEXTE, HORAIRES_SCHEMA, COMMANDE, AVIS, FAQ, FAQ_LIVRAISON, ANNONCE } from './_source/contenu.mjs';
 import { CARTE, VEDETTES } from './_source/carte.mjs';
 import { PHOTOS_DECO } from './_source/photos-deco.mjs';
 
@@ -17,7 +17,7 @@ const ICI = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)
 const PROD = process.env.PROD === '1';
 const URL_SITE = PROD ? 'https://www.nikkiesushi.com/' : 'https://shigyn.github.io/nikkiesushi/';
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ICI, '_source', 'photos.json'), 'utf8'));
-const V = '36';
+const V = '37';
 // Paiement Stripe des que la cle publique est donnee (meme schema qu'Anas Grill).
 // Sans cle, le site repasse en apercu et plus rien n'arrive en cuisine : en apercu,
 // on prend toute seule la cle TEST du projet (meme garde-fou qu'Anas Grill, 22/10).
@@ -144,6 +144,8 @@ ${PROD ? '' : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="can
 </head>
 <body class="${classe}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
+${ANNONCE.texte && Date.now() < Date.parse(ANNONCE.jusqua) ? `<p class="annonce" id="annonce" role="status" hidden>${ANNONCE.texte}</p>
+<script>if (Date.now() < Date.parse('${ANNONCE.jusqua}')) document.getElementById('annonce').hidden = false;</script>` : ''}
 
 <header class="entete" data-entete>
   <div class="entete-in">

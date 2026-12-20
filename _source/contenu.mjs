@@ -102,3 +102,9 @@ export const FAQ_LIVRAISON = [
   { q: 'Puis-je commander à l’avance ?', a: 'Oui. Même quand le restaurant est fermé, vous pouvez commander pour le prochain service et choisir l’heure qui vous arrange.' },
   { q: 'Comment payer ?', a: 'En ligne par carte bancaire au moment de commander, ou en espèces au livreur. Il n’a pas de terminal de carte : si vous payez en espèces, prévoyez l’appoint si possible.' },
 ];
+
+// Petit bandeau en haut de toutes les pages. Il disparait tout seul a l'heure « jusqua ».
+export const ANNONCE = {
+  texte: 'Parade de Noël aujourd’hui : les livraisons peuvent prendre un peu de retard.',
+  jusqua: '2026-12-21T02:00:00+01:00',
+};
