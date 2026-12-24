@@ -90,7 +90,7 @@ export const PAGES_SEO = [
       'À l’intérieur, le poisson est assaisonné comme un ceviche, et la garniture change à chaque version : grenade et concombre pour le saumon, sésame et ciboulette pour le thon, mangue et piment rouge pour la daurade.',
       'Un conseil : mangez-les dès qu’ils arrivent. La pâte est à son meilleur dans les premières minutes, et la terrasse s’y prête bien.',
     ],
-    platsTitre: 'Les trois tacos', plats: ['tacos-saumon', 'tacos-thon', 'tacos-daurade', 'guacamole'],
+    platsTitre: 'Les tacos et le guacamole', plats: ['tacos-saumon', 'tacos-thon', 'tacos-daurade', 'guacamole'],
     faq: [
       { q: 'Combien de tacos par portion ?', a: 'Trois pièces par portion, de la même recette. C’est une belle entrée pour deux, ou un plat léger pour une personne.' },
       { q: 'Le poisson est-il cuit ?', a: 'Non, il est préparé dans l’esprit d’un ceviche. Si vous évitez le poisson cru, appelez-nous avant de commander : nous vous conseillerons un autre plat.' },

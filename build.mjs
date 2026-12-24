@@ -608,7 +608,7 @@ for (const p of PAGES_SEO) {
   </div>
 </section>
 
-<section class="section">
+<section class="section page-carte">
   <div class="cadre">
     <div class="tete-section tete-ligne reveler">
       <div><p class="surtitre">À la carte</p><h2>${esc(p.platsTitre)}</h2></div>
