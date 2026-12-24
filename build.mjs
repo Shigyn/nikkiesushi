@@ -12,6 +12,7 @@ import path from 'node:path';
 import { ENTREPRISE as E, HORAIRES, HORAIRES_TEXTE, HORAIRES_SCHEMA, COMMANDE, AVIS, FAQ, FAQ_LIVRAISON, ANNONCE } from './_source/contenu.mjs';
 import { CARTE, VEDETTES } from './_source/carte.mjs';
 import { PHOTOS_DECO } from './_source/photos-deco.mjs';
+import { PAGES_SEO } from './_source/pages-seo.mjs';
 
 const ICI = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)/, '$1');
 const PROD = process.env.PROD === '1';
@@ -193,7 +194,8 @@ ${corps(r)}
       <p class="pied-reseaux"><a href="${E.instagram}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a></p>
     </div>
   </div>
-  <div class="cadre pied-bas">
+${chemin === '' ? '' : `  <div class="cadre pied-bas"><span>${PAGES_SEO.map((p) => `<a href="${r}${p.ch}">${esc(p.lien)}</a>`).join(' · ')}</span></div>
+`}  <div class="cadre pied-bas">
     <span>© ${new Date().getFullYear()} ${E.raison}</span>
     <span><a href="${r}mentions-legales/">Mentions légales</a> · <a href="${r}cgv/">Conditions de vente</a> · <a href="${r}confidentialite/">Confidentialité</a>${PROD ? ' · Site réalisé par <a class="lien-locweb" href="https://locweb.fr" target="_blank" rel="noopener">LocWeb</a>' : ''}</span>
   </div>
@@ -568,6 +570,64 @@ ajouter('restaurant/', {
 </section>
 ${appel(r, 'Pas le temps de vous asseoir ?')}`,
 });
+
+/* Les pages de referencement : textes dans _source/pages-seo.mjs, blocs du site. */
+const prixTexte = (id) => prix(plat(id).p).replace('&nbsp;', ' ');
+for (const p of PAGES_SEO) {
+  const chapo = p.chapo.replace('{PRIX_MIDI}', prixTexte('midi-chirashi-tartare'));
+  ajouter(p.ch, {
+    titre: p.titre,
+    description: p.description,
+    ariane: [[p.lien, p.ch]],
+    schemas: [fil([[p.lien, p.ch]]), faqSchema(p.faq)],
+    image: p.photo[0],
+    corps: (r) => `
+<section class="tete-service" style="overflow-x: clip">
+  <div class="cadre tete-service-in">
+    <div class="reveler">
+      <p class="surtitre">${esc(p.surtitre)}</p>
+      <h1>${esc(p.h1)}</h1>
+      <p class="chapo">${esc(chapo)}</p>
+      <div class="actions"><a class="bouton bouton-or" href="${r}carte/">${I.sac} Commander en ligne</a><a class="bouton bouton-ligne" href="tel:${E.telLien}">${I.tel} ${E.tel}</a></div>
+      ${etat()}
+    </div>
+    <figure class="tete-service-photo reveler">${img(r, p.photo[0], p.photo[1], { eager: true, sizes: '(min-width: 900px) 40vw, 100vw' })}</figure>
+  </div>
+</section>
+
+<section class="section section-encre">
+  <div class="cadre histoire">
+    <div class="histoire-photos reveler">
+      <figure class="histoire-a">${img(r, p.a[0], p.a[1], { sizes: '(min-width: 900px) 30vw, 70vw' })}</figure>
+      <figure class="histoire-b">${img(r, p.b[0], p.b[1], { sizes: '(min-width: 900px) 22vw, 50vw' })}</figure>
+    </div>
+    <div class="histoire-texte texte-riche reveler">
+      <h2>${p.h2}</h2>
+      ${p.texte.map((t) => `<p>${esc(t)}</p>`).join('\n      ')}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="cadre">
+    <div class="tete-section tete-ligne reveler">
+      <div><p class="surtitre">À la carte</p><h2>${esc(p.platsTitre)}</h2></div>
+      <a class="lien-fleche" href="${r}carte/">Toute la carte ${I.fleche}</a>
+    </div>
+    <ul class="plats">${p.plats.map((id) => ligneCarte(r, plat(id))).join('')}
+    </ul>
+  </div>
+</section>
+
+<section class="section section-encre">
+  <div class="cadre etroit">
+    <div class="tete-section tete-centree reveler"><p class="surtitre">Questions</p><h2>Bon à savoir</h2></div>
+    ${faqHtml(p.faq)}
+  </div>
+</section>
+${appel(r)}`,
+  });
+}
 
 ajouter('mentions-legales/', {
   titre: 'Mentions légales',

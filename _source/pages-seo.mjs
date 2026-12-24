@@ -1,0 +1,188 @@
+// ===================================================================
+//  Nikkie Sushi — les pages de referencement (LocWeb, 24/12/2026)
+//  Une page = un vrai sujet, avec son texte, ses photos du restaurant et
+//  les plats concernes. Demande de Nicolas : rien sur l'accueil, meme
+//  design, aucune fonction touchee. Elles sont reliees par le bas de page
+//  des autres pages.
+//  Noms et prix des plats : toujours lus dans carte.mjs, jamais recopies.
+//  « Fait maison » est une mention encadree par la loi : ne pas l'ecrire
+//  tant que Rokib ne l'a pas confirme plat par plat.
+// ===================================================================
+export const PAGES_SEO = [
+  {
+    ch: 'cuisine-nikkei/', lien: 'La cuisine nikkei',
+    titre: 'Cuisine nikkei à Béziers, Japon et Pérou — Nikkie Sushi',
+    description: 'La cuisine nikkei, née de la rencontre du Japon et du Pérou : son histoire, ses saveurs et les plats à goûter place de la Madeleine à Béziers.',
+    surtitre: 'Japon · Pérou', h1: 'La cuisine nikkei à Béziers',
+    chapo: 'La précision du sushi, l’acidité du citron vert, le piment et les fruits du Pérou. Une cuisine née de l’exil, à découvrir place de la Madeleine.',
+    photo: ['samba-exotic-maracuja', 'Samba Exotic, roll au saumon snacké, sauce maracuja'],
+    b: ['tacos-nikkei-terrasse-madeleine', 'Tacos nikkei en terrasse, face à l’église de la Madeleine'],
+    a: ['sushi-nikkei-saumon-thon-daurade', 'Sushis nikkei saumon, thon et daurade'],
+    h2: 'Une histoire commencée <em>en 1899</em>',
+    texte: [
+      'Au printemps 1899, un premier bateau amène au Pérou près de 800 travailleurs japonais. Ils viennent pour les plantations, beaucoup restent. On appelle Nikkei les Japonais installés à l’étranger et leurs descendants.',
+      'En cuisine, ils gardent leurs gestes et changent d’ingrédients. Le poisson cru rencontre le citron vert, le piment, la coriandre, le maïs choclo aux gros grains. Le ceviche y gagne une découpe plus nette et un poisson à peine mariné.',
+      'Chez Nikkie Sushi, Rokib suit ce fil : un sushi daurade au fruit de la passion et à la mangue, un roll au saumon snacké sauce maracuja, une pâte à gyoza croustillante servie en tacos.',
+    ],
+    platsTitre: 'Pour découvrir', plats: ['sushi-daurade-nikkei', 'sushi-thon-nikkei', 'samba-exotic', 'samba-tuna-peruano', 'tacos-daurade', 'ceviche-saumon'],
+    faq: [
+      { q: 'Quelle différence avec un restaurant de sushi classique ?', a: 'Les bases sont les mêmes : riz vinaigré, poisson cru, découpe soignée. La cuisine nikkei y ajoute les saveurs du Pérou, comme le citron vert, le fruit de la passion, la mangue, la coriandre ou le piment rouge.' },
+      { q: 'Est-ce que c’est très pimenté ?', a: 'Pas forcément. Beaucoup de plats jouent plutôt sur l’acidité et les fruits. La composition est indiquée sur la carte, et vous pouvez nous appeler si vous craignez le piment.' },
+      { q: 'Par quoi commencer ?', a: 'Un tacos nikkei, un ceviche à partager et un nikkei roll donnent une bonne idée de la maison. Pour une tablée, la Nikki Box réunit plusieurs de nos créations.' },
+    ],
+  },
+  {
+    ch: 'sushi-minute-beziers/', lien: 'Sushis à la minute',
+    titre: 'Sushi préparé à la minute à Béziers — Nikkie Sushi',
+    description: 'Des sushis préparés à la commande, place de la Madeleine à Béziers : sushi, maki, california et nikkei rolls. Sur place, à emporter ou en livraison.',
+    surtitre: 'Préparé sur place', h1: 'Des sushis préparés à la minute à Béziers',
+    chapo: 'Votre commande arrive, et c’est là que nous commençons à rouler. Les sushis sont préparés dans notre cuisine, place de la Madeleine.',
+    photo: ['sushi-mix-saumon-thon-daurade', 'Sushis saumon, thon et daurade préparés à la minute'],
+    a: ['nikkie-pink-saumon-snacke', 'Nikkie Pink, roll au saumon snacké et pickles de légumes'],
+    b: ['nikkie-truffe-ardoise', 'Nikkie Truffe servi sur une ardoise'],
+    h2: 'Pourquoi attendre <em>un peu</em>',
+    texte: [
+      'Un maki se mange dans l’heure. La feuille d’algue ramollit, le riz sèche et durcit au froid : c’est ce qui sépare un sushi roulé pour vous d’une barquette préparée le matin.',
+      'Rokib prépare donc chaque commande quand elle arrive. Il faut parfois patienter un peu, surtout le vendredi et le samedi soir. Le plus simple est de commander en ligne et de choisir votre heure.',
+      'Lui et Laura se sont formés au lycée hôtelier Jean-Moulin de Béziers. Ils ont ouvert Nikkie Sushi le 17 mai 2026.',
+    ],
+    platsTitre: 'Les classiques et les créations', plats: ['sushi-saumon', 'sushi-thon', 'sushi-daurade', 'california-saumon-avocat', 'nikkie-pink', 'nikkie-truffe'],
+    faq: [
+      { q: 'Quelle différence entre sushi, maki et california ?', a: 'Le sushi est une bouchée de riz avec une tranche de poisson posée dessus. Le maki est un rouleau entouré d’algue. Le california est roulé à l’envers, avec le riz à l’extérieur.' },
+      { q: 'Quels poissons servez-vous ?', a: 'Surtout du saumon, du thon et de la daurade, en sushi, sashimi, ceviche, tataki ou poke. Nous proposons aussi des rolls à la crevette, au poulet et aux légumes.' },
+      { q: 'Peut-on commander pour une heure précise ?', a: 'Oui. En ligne, vous choisissez l’heure de retrait ou de livraison parmi les créneaux proposés, midi ou soir, sauf le mercredi.' },
+    ],
+  },
+  {
+    ch: 'ceviche-beziers/', lien: 'Ceviche',
+    titre: 'Ceviche à Béziers : saumon, thon, daurade — Nikkie Sushi',
+    description: 'Ceviche de saumon ou de thon à la leche de tigre, de daurade au maracuja, place de la Madeleine à Béziers. Compositions, prix et commande en ligne.',
+    surtitre: 'Le classique péruvien', h1: 'Ceviche à Béziers',
+    chapo: 'Du poisson cru, du citron vert, des oignons rouges : saumon et thon à la leche de tigre, daurade au maracuja. Sur place ou à emporter.',
+    photo: ['assortiment-sashimi', 'Saumon, thon et daurade crus, tranchés pour un assortiment de sashimi'],
+    a: ['tacos-nikkei-thon', 'Tacos nikkei au thon, garni comme un ceviche'],
+    b: ['nikkie-truffe-daurade', 'Roll à la daurade, servi avec son citron vert'],
+    h2: 'La leche de tigre, <em>le cœur du plat</em>',
+    texte: [
+      'Le « lait de tigre » n’a rien à voir avec du lait. C’est la marinade du ceviche : du citron vert relevé, traditionnellement avec du piment, de l’oignon et de la coriandre. Au contact du citron, la chair du poisson se raffermit et blanchit, sans cuisson.',
+      'Le ceviche est si important au Pérou que l’Unesco l’a inscrit au patrimoine culturel immatériel de l’humanité en 2023.',
+      'Les nôtres se distinguent par leur garniture : mangue avec le saumon, edamame et sésame avec le thon, pamplemousse et fruit de la passion avec la daurade. Tous trois ont du maïs choclo grillé pour le croquant.',
+    ],
+    platsTitre: 'Nos ceviches', plats: ['ceviche-saumon', 'ceviche-thon', 'ceviche-daurade', 'poke-leche-de-tigre'],
+    faq: [
+      { q: 'Le poisson du ceviche est-il cru ?', a: 'Oui. Le citron vert change sa texture et sa couleur, mais il ne le cuit pas comme le ferait la chaleur. Si vous évitez le poisson cru, regardez plutôt nos donburi, nos yakisoba ou nos rolls au poulet.' },
+      { q: 'Quel ceviche choisir pour une première fois ?', a: 'Celui au saumon est le plus doux, avec sa mangue et son avocat. La daurade, avec le pamplemousse et le fruit de la passion, est plus vive.' },
+      { q: 'Peut-on emporter un ceviche ?', a: 'Oui, tous nos ceviches se commandent en ligne, à emporter ou en livraison. Mangez-le sans attendre : plus il marine, plus le poisson se raffermit.' },
+    ],
+  },
+  {
+    ch: 'tacos-nikkei/', lien: 'Tacos nikkei',
+    titre: 'Tacos nikkei à Béziers, notre spécialité — Nikkie Sushi',
+    description: 'Le tacos nikkei : une pâte à gyoza croustillante garnie de saumon, de thon ou de daurade. La spécialité de Nikkie Sushi à Béziers.',
+    surtitre: 'Spécialité de la maison', h1: 'Le tacos nikkei',
+    chapo: 'Une pâte à gyoza croustillante, garnie comme un ceviche. Trois recettes à la carte : saumon, thon et daurade.',
+    photo: ['tacos-nikkei-saumon', 'Tacos nikkei au saumon et à la grenade'],
+    a: ['tacos-nikkei-daurade', 'Tacos nikkei à la daurade et à la mangue'],
+    b: ['tacos-nikkei-terrasse-madeleine', 'Trois tacos nikkei en terrasse, place de la Madeleine'],
+    h2: 'Ni mexicain, <em>ni français</em>',
+    texte: [
+      'Oubliez la galette de maïs et le tacos aux frites. Ici, la coque est une pâte à gyoza, celle des raviolis japonais, que Rokib rend croustillante. Elle casse net sous la dent.',
+      'À l’intérieur, le poisson est assaisonné comme un ceviche, et la garniture change à chaque version : grenade et concombre pour le saumon, sésame et ciboulette pour le thon, mangue et piment rouge pour la daurade.',
+      'Un conseil : mangez-les dès qu’ils arrivent. La pâte est à son meilleur dans les premières minutes, et la terrasse s’y prête bien.',
+    ],
+    platsTitre: 'Les trois tacos', plats: ['tacos-saumon', 'tacos-thon', 'tacos-daurade', 'guacamole'],
+    faq: [
+      { q: 'Combien de tacos par portion ?', a: 'Trois pièces par portion, de la même recette. C’est une belle entrée pour deux, ou un plat léger pour une personne.' },
+      { q: 'Le poisson est-il cuit ?', a: 'Non, il est préparé dans l’esprit d’un ceviche. Si vous évitez le poisson cru, appelez-nous avant de commander : nous vous conseillerons un autre plat.' },
+      { q: 'Peut-on les commander à emporter ?', a: 'Oui, en ligne ou par téléphone. Pour garder tout le croustillant, mieux vaut les manger rapidement, ou sur place.' },
+    ],
+  },
+  {
+    ch: 'poke-bowl-beziers/', lien: 'Poke bowls et donburi',
+    titre: 'Poke bowl à Béziers et donburi chauds — Nikkie Sushi',
+    description: 'Poke bowls au saumon, thon, daurade, crevette, poulet ou végétarien, et donburi chauds, place de la Madeleine à Béziers. À emporter ou en livraison.',
+    surtitre: 'Un bol, un repas', h1: 'Poke bowls et donburi à Béziers',
+    chapo: 'Huit poke bowls froids et colorés, trois donburi chauds. Du riz, une protéine, des légumes et des fruits : un repas complet dans un seul bol.',
+    photo: ['donburi-poulet-grille', 'Donburi au poulet, pickles et graines de sésame'],
+    a: ['salade-de-chou-japonais', 'Salade de chou japonais, à ajouter à côté d’un bol'],
+    b: ['sushi-mix-saumon-thon-daurade', 'Saumon, thon et daurade, les poissons de nos poke bowls'],
+    h2: 'Froid ou chaud, <em>à vous de voir</em>',
+    texte: [
+      'Le poke vient d’Hawaï. C’est à l’origine du poisson cru coupé en dés et assaisonné ; servi sur du riz avec des crudités, il est devenu le bol que l’on connaît. Les nôtres partent d’un riz vinaigré, comme un sushi.',
+      'Le donburi est son cousin japonais, en version chaude : un bol de riz couvert d’une garniture. Au poulet grillé, aux boulettes de poulet ou au saumon, avec des pickles de carotte et des poivrons.',
+      'Envie d’une version nikkei ? Le poke leche de tigre reprend l’assaisonnement d’un ceviche, et le poke thon truffe ajoute un carpaccio de truffe d’été.',
+    ],
+    platsTitre: 'Nos bols', plats: ['poke-saumon', 'poke-poulet', 'poke-veggie', 'poke-tataki-saumon', 'poke-crevette', 'poke-thon-truffe', 'donburi-chicken-grilled', 'donburi-salmon'],
+    faq: [
+      { q: 'Y a-t-il un poke bowl sans poisson ?', a: 'Oui : le poke poulet et le poke veggie, au guacamole. Côté bols chauds, deux donburi sont au poulet.' },
+      { q: 'Y a-t-il une formule poke le midi ?', a: 'Oui, le Midi Poke saumon est servi de 12 h à 14 h 30, tous les jours d’ouverture. Son prix est sur la carte, dans la partie « Le midi ».' },
+      { q: 'Peut-on se faire livrer un poke bowl ?', a: 'Oui, à Béziers et dans les communes autour, à partir de 30 € de commande. À emporter, il n’y a pas de minimum.' },
+    ],
+  },
+  {
+    ch: 'dejeuner-beziers-centre/', lien: 'Le déjeuner',
+    titre: 'Déjeuner japonais à Béziers centre — Nikkie Sushi',
+    description: 'Où déjeuner japonais dans le centre de Béziers : chirashi, poke et formules sushi servis le midi de 12h à 14h30, place de la Madeleine.',
+    surtitre: 'Le midi, 12h – 14h30', h1: 'Déjeuner japonais au centre de Béziers',
+    chapo: 'Quatre propositions servies seulement le midi, à partir de {PRIX_MIDI}. En terrasse sur la place de la Madeleine, en salle, ou à emporter au bureau.',
+    photo: ['nikkie-truffe', 'Un roll servi à table, au restaurant'],
+    a: ['terrasse-nikkie-sushi-beziers', 'Déjeuner en terrasse chez Nikkie Sushi'],
+    b: ['samba-tuna-peruano', 'Samba Tuna Peruano, roll au thon et à l’avocat'],
+    h2: 'Une pause <em>qui change du sandwich</em>',
+    texte: [
+      'Le restaurant est face à l’église de la Madeleine, dans le centre historique. Dès que le temps le permet, la terrasse est la meilleure table.',
+      'La carte du midi va à l’essentiel : un chirashi de tartare de saumon, un poke bowl, et deux formules qui mélangent sushis et rolls. Le reste de la carte est servi aussi.',
+      'Votre pause est courte ? Commandez en ligne dès 10 h et choisissez votre heure. Pour une table, appelez-nous : la salle ne compte que douze couverts.',
+    ],
+    platsTitre: 'Servis le midi seulement', plats: ['midi-chirashi-tartare', 'midi-poke-saumon', 'midi-classic', 'midi-salmon'],
+    faq: [
+      { q: 'Quels jours êtes-vous ouverts le midi ?', a: 'Tous les jours de 12 h à 14 h 30, sauf le mercredi. Nous sommes donc ouverts le dimanche et le lundi midi.' },
+      { q: 'Livrez-vous le midi ?', a: 'Oui, à partir de 30 € de commande, sauf le lundi et le dimanche midi. Ces jours-là, vous pouvez commander à emporter.' },
+      { q: 'Peut-on venir à plusieurs ?', a: 'Oui, mais la salle est petite. Pour un groupe, appelez-nous au 07 50 65 01 24 avant de venir.' },
+    ],
+  },
+  {
+    ch: 'plateau-sushi-a-emporter/', lien: 'Plateaux à emporter',
+    titre: 'Plateau de sushi à emporter à Béziers — Nikkie Sushi',
+    description: 'Plateaux de sushi pour une personne, box à partager à deux ou entre amis, à emporter place de la Madeleine à Béziers. Commande en ligne.',
+    surtitre: 'À emporter · à partager', h1: 'Plateaux de sushi à emporter à Béziers',
+    chapo: 'Un plateau pour soi, une box pour deux, une autre pour la tablée. Commandez en ligne, choisissez l’heure et passez chercher votre commande.',
+    photo: ['duo-box-plateau-sushi', 'La Duo Box : sushis, california, maki et spring rolls'],
+    a: ['nikki-box-terrasse-madeleine', 'La Nikki Box, nos créations nikkei à partager'],
+    b: ['spicy-dragon-crevette-tempura', 'Spicy Dragon Tempura, à ajouter à un plateau'],
+    h2: 'Quel plateau <em>pour combien ?</em>',
+    texte: [
+      'Pour une personne, comptez un plateau : du Sushi Mix, six sushis tout simples, à la Premium Salmon Box pour les amateurs de saumon.',
+      'À deux, la Duo Box réunit un peu de tout : california, maki, spring rolls et sushis. Pour une soirée entre amis, la Nikki Box rassemble 42 pièces, avec surtout nos créations nikkei.',
+      'La Nikki Box demande un peu plus de préparation que le reste. Commandez-la à l’avance, le site vous propose la première heure possible.',
+    ],
+    platsTitre: 'Plateaux et box', plats: ['sushi-mix', 'nikkie-california-maki', 'nikkie-salmon', 'premium-salmon-box', 'rock-and-roll', 'veggie-box', 'duo-box', 'nikki-box'],
+    faq: [
+      { q: 'Combien de pièces faut-il prévoir par personne ?', a: 'Pour un repas, on compte en général 12 à 16 pièces par personne, un peu moins avec une entrée ou une soupe miso.' },
+      { q: 'Où retirer ma commande ?', a: 'Au restaurant, 1 bis rue Porte Olivier, place de la Madeleine à Béziers. Vous pouvez payer en ligne à partir de 30 €, ou au comptoir, en espèces ou par carte.' },
+      { q: 'Peut-on aussi se faire livrer un plateau ?', a: 'Oui, à Béziers et dans les communes autour, à partir de 30 € de commande. Les frais de livraison dépendent de la commune et s’affichent avant de valider.' },
+    ],
+  },
+  {
+    ch: 'sushi-vegetarien-beziers/', lien: 'Sushis végétariens',
+    titre: 'Sushi végétarien à Béziers : rolls et poke — Nikkie Sushi',
+    description: 'Sushis végétariens à Béziers : california veggie, spring rolls, maki, poke veggie et Veggie Box. Sur place, à emporter ou en livraison.',
+    surtitre: 'Sans viande ni poisson', h1: 'Sushis végétariens à Béziers',
+    chapo: 'Des rolls aux légumes croquants, un poke au guacamole, une box entière sans viande ni poisson. De quoi faire un vrai repas, pas un accompagnement.',
+    photo: ['california-veggie-eglise-madeleine', 'California veggie en terrasse, église de la Madeleine'],
+    a: ['salade-de-chou-japonais', 'Salade de chou japonais au sésame'],
+    b: ['terrasse-nikkie-sushi-beziers', 'En terrasse chez Nikkie Sushi, à Béziers'],
+    h2: 'Du croquant <em>et du caractère</em>',
+    texte: [
+      'Un bon roll végétarien a besoin de contrastes. Notre california veggie associe concombre, carotte, radis japonais et chou rouge marinés, avec du guacamole pour le fondant et du sésame au wasabi pour relever.',
+      'Les spring rolls misent sur la fraîcheur : menthe, coriandre, laitue, avocat. Et la Veggie Box réunit trois recettes, soit 22 pièces.',
+      'À table, chacun s’y retrouve : les plats végétariens sont signalés sur la carte, et se commandent avec le reste.',
+    ],
+    platsTitre: 'Nos plats végétariens', plats: ['veggie-box', 'california-veggie', 'spring-veggie', 'maki-avocat-cheese', 'poke-veggie', 'guacamole', 'edamame', 'salade-wakame'],
+    faq: [
+      { q: 'Ces plats sont-ils aussi vegan ?', a: 'Pas tous. Les maki avocat cheese, les spring rolls veggie et la Veggie Box contiennent du cream cheese. Pour les sauces, appelez-nous : nous vous dirons ce qui convient.' },
+      { q: 'Et si j’ai une allergie ?', a: 'La liste des allergènes de chaque plat est disponible au restaurant et par téléphone, au 07 50 65 01 24. Demandez-la avant de commander.' },
+      { q: 'Peut-on commander végétarien en livraison ?', a: 'Oui, tous ces plats sont disponibles en livraison à partir de 30 € de commande, et à emporter sans minimum.' },
+    ],
+  },
+];
