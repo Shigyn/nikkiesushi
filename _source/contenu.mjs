@@ -78,6 +78,9 @@ export const COMMANDE = {
   },
   retrait: { delaiMin: 45 },
   ouvertureCommandes: 600,
+  // Fermetures exceptionnelles affichees par le site. A enregistrer AUSSI dans l'espace pro
+  // (Fermetures) : c'est la base qui fait refuser la commande par le serveur.
+  fermetures: [{ du: '2026-12-24T17:00:00+01:00', au: '2026-12-26T00:00:00+01:00' }],
   pas: 15,
 };
 
@@ -107,6 +110,6 @@ export const FAQ_LIVRAISON = [
 
 // Petit bandeau en haut de toutes les pages. Il disparait tout seul a l'heure « jusqua ».
 export const ANNONCE = {
-  texte: 'Parade de Noël : livraisons à partir de 20 h ce soir, avec un peu de retard possible.',
-  jusqua: '2026-12-21T02:00:00+01:00',
+  texte: 'Fermé du 24 décembre à 17 h au 25 décembre inclus. Réouverture samedi 26 décembre à midi. Joyeux Noël !',
+  jusqua: '2026-12-26T00:00:00+01:00',
 };

@@ -21,6 +21,8 @@
       (CFG.horaires[jour.getDay()] || []).forEach(function (s) {
         if (res.length >= combien) return;
         if (j === 0 && s[1] <= maintenant) return;
+        var t0 = new Date(jour.getFullYear(), jour.getMonth(), jour.getDate(), 0, s[0]).getTime();
+        if ((CFG.fermetures || []).some(function (f) { return t0 >= Date.parse(f.du) && t0 < Date.parse(f.au); })) return;
         res.push({ jour: jour, debut: s[0], fin: s[1], enCours: j === 0 && s[0] <= maintenant });
       });
     }
