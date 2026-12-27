@@ -50,7 +50,7 @@ export const PAGES_SEO = [
     faq: [
       { q: 'Quelle différence entre sushi, maki et california ?', a: 'Le sushi est une bouchée de riz avec une tranche de poisson posée dessus. Le maki est un rouleau entouré d’algue. Le california est roulé à l’envers, avec le riz à l’extérieur.' },
       { q: 'Quels poissons servez-vous ?', a: 'Surtout du saumon, du thon et de la daurade, en sushi, sashimi, ceviche, tataki ou poke. Nous proposons aussi des rolls à la crevette, au poulet et aux légumes.' },
-      { q: 'Peut-on commander pour une heure précise ?', a: 'Oui. En ligne, vous choisissez l’heure de retrait ou de livraison parmi les créneaux proposés, midi ou soir, sauf le mercredi.' },
+      { q: 'Peut-on choisir quand récupérer sa commande ?', a: 'Oui. En ligne, vous choisissez un créneau de 30 minutes pour le retrait ou la livraison, midi ou soir, sauf le mercredi.' },
     ],
   },
   {

@@ -151,7 +151,7 @@
       voile.hidden = false; panier.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(function () { voile.classList.add('visible'); panier.classList.add('ouvert'); });
       document.documentElement.style.overflow = 'hidden';
-      rendre(); majBarre();
+      rendre(); majBarre(); verifierPause();
       setTimeout(function () { $('[data-fermer-panier]').focus(); }, 50);
     });
   }
@@ -168,13 +168,57 @@
      prochain service — comme chez KSM, mais sans bloquer. */
   // Les commandes en ligne ouvrent a 10 h, pour la journee (Rokib, 22/10) : des
   // 10 h on peut commander pour ce midi comme pour ce soir, le site n'est pas « ferme ».
+  /* Creneaux de 30 min (Nicolas, 27/12) : plus jamais une heure fixe annoncee au client. */
+  var LARGEUR = CFG.pas || 30;
+  var NOTE_MINUTE = 'Tout est préparé à la minute : selon le nombre de commandes en même temps, l’heure peut légèrement varier. Merci de votre patience.';
+  function dureeTxt(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + String(r).padStart(2, '0') : '') : r + ' min'; }
+
+  /* La pause (Nicolas, 27/12) : le restaurant coupe les commandes quand il y en a trop.
+     Le client doit le voir tout de suite, pas au moment de payer : bandeau en haut de
+     chaque page et dans le panier, qui reste garde. Un appel par page vue pendant les
+     heures de commande (memoire de 30 s), puis un par minute tant que la pause dure. */
+  var PAUSE = false, minuteurPause = null, CLE_PAUSE = 'nikkie-pause';
+  function telLien() { return '<a href="tel:+33' + String(CFG.tel || '').replace(/\D/g, '').slice(1) + '">' + esc(CFG.tel) + '</a>'; }
+  function heuresDeCommande() {
+    var d = new Date(), s = H.services(d, 1)[0];
+    return !!s && H.quand(s, d) === 'aujourd’hui' && d.getHours() * 60 + d.getMinutes() >= (CFG.ouvertureCommandes || 0);
+  }
+  function poserPause(oui) {
+    var change = PAUSE !== oui, b = $('[data-pause-bandeau]');
+    PAUSE = oui;
+    if (oui && !b) {
+      b = document.createElement('p'); b.className = 'annonce annonce-pause'; b.setAttribute('data-pause-bandeau', ''); b.setAttribute('role', 'status');
+      b.innerHTML = '<b>Commandes en ligne en pause.</b> Nous avons beaucoup de commandes en ce moment : elles reprennent dans quelques dizaines de minutes. Vous pouvez patienter, ou appeler le ' + telLien() + ' pour commander.';
+      document.body.insertBefore(b, document.querySelector('.entete'));
+    }
+    if (!oui && b) b.remove();
+    clearInterval(minuteurPause);
+    if (oui) minuteurPause = setInterval(function () { if (!document.hidden) verifierPause(true); }, 60000);
+    if (change && panier.classList.contains('ouvert') && ecran !== 'fini') rendre();
+    if (change && !oui) toast('Les commandes en ligne sont rouvertes.');
+  }
+  function verifierPause(force) {
+    if (CFG.paiement === 'apercu') return;
+    if (!heuresDeCommande()) { if (PAUSE) poserPause(false); return; }
+    try { var m = JSON.parse(sessionStorage.getItem(CLE_PAUSE) || 'null'); if (!force && m && Date.now() - m.t < 30000) { poserPause(m.p); return; } } catch (x) {}
+    appelNs({ action: 'etat' }).then(function (j) {
+      try { sessionStorage.setItem(CLE_PAUSE, JSON.stringify({ t: Date.now(), p: !!j.pause })); } catch (x) {}
+      poserPause(!!j.pause);
+    }).catch(function () {});
+  }
+
   function majBandeau() {
+    if (PAUSE) {
+      bandeau.hidden = false;
+      bandeau.innerHTML = '<b>Commandes en ligne en pause.</b> Nous avons beaucoup de commandes en ce moment. Elles reprennent dans quelques dizaines de minutes : votre panier est gardé. Pressé ? Commandez par téléphone au ' + telLien() + '.';
+      return;
+    }
     var d = new Date(), s = H.services(d, 1)[0], now = d.getHours() * 60 + d.getMinutes();
     var ouvre = CFG.ouvertureCommandes || 0, hOuvre = H.hm(ouvre).replace(':00', '');
     if (s && s.enCours) { bandeau.hidden = true; return; }
     bandeau.hidden = false;
     var auj = s && H.quand(s, d) === 'aujourd’hui';
-    if (auj && now >= ouvre) bandeau.innerHTML = '<b>Commandes ouvertes.</b> Choisissez votre heure pour aujourd’hui : service à partir de ' + H.hm(s.debut) + '.';
+    if (auj && now >= ouvre) bandeau.innerHTML = '<b>Commandes ouvertes.</b> Choisissez votre créneau pour aujourd’hui : service à partir de ' + H.hm(s.debut) + '.';
     else if (auj) bandeau.innerHTML = '<b>Fermé pour l’instant.</b> Les commandes en ligne ouvrent à ' + hOuvre + ', pour la journée.';
     else if (s) bandeau.innerHTML = '<b>Fermé pour aujourd’hui.</b> Nous rouvrons ' + H.quand(s, d) + ' : commandes en ligne dès ' + hOuvre + ' ce jour-là.';
     else bandeau.innerHTML = '<b>Fermé.</b> Appelez-nous pour commander.';
@@ -184,6 +228,7 @@
     majBandeau();
     retour.hidden = ecran === 'panier';
     if (!etat.panier.length) ecran = 'panier';
+    if (PAUSE && ecran !== 'fini') { ecran = 'panier'; retour.hidden = true; }
     if (ecran === 'panier') rendrePanier();
     else if (ecran === 'infos') rendreInfos();
     else if (ecran === 'recap') rendreRecap();
@@ -206,6 +251,10 @@
         '<div class="qte"><button type="button" data-moins="' + i + '" aria-label="Retirer un ' + esc(p.n) + '">−</button><span>' + l.qte + '</span><button type="button" data-plus="' + i + '" aria-label="Ajouter un ' + esc(p.n) + '">+</button></div>' +
         '<span class="prix">' + euros(p.p * l.qte) + '</span></li>';
     }).join('') + '</ul>';
+    if (PAUSE) {
+      pied.innerHTML = totaux() + telLien().replace('<a ', '<a class="bouton bouton-or" ').replace('">', '">Appeler le ');
+      return;
+    }
     pied.innerHTML = totaux() + '<button type="button" class="bouton bouton-or" data-suite>Continuer · ' + euros(sousTotal() + frais()) + '</button>';
   }
   corps.addEventListener('click', function (e) {
@@ -248,15 +297,16 @@
   }
   function creneauxDuJour(mode) {
     var d = new Date(), now = d.getHours() * 60 + d.getMinutes();
-    var delai = delaiPanier(mode), pas = CFG.pas || 15;
+    var delai = delaiPanier(mode), pas = LARGEUR;
     if (lundiSansLivraison(mode) || now < (CFG.ouvertureCommandes || 0)) return [];
     var midiSeul = panierMidi();
     return H.services(d, 3).filter(function (s) { return H.quand(s, d) === 'aujourd’hui' && !serviceSansLivraison(s, mode) && (!midiSeul || s.debut < 900); }).map(function (s) {
       var depart = s.enCours ? now + delai : s.debut + delai;
-      var t = Math.ceil(depart / pas) * pas, liste = [];
+      // Un creneau convient si la commande est prete dans sa premiere moitie, et il finit avant la fermeture.
+      var t = Math.ceil((depart - pas / 2) / pas) * pas, liste = [];
       // Livraison bloquee jusqu'a une heure precise (`depuis`) : on saute les creneaux d'avant.
       var depuis = mode === 'livraison' && CFG.livraison.depuis ? Date.parse(CFG.livraison.depuis) : 0;
-      for (; t <= s.fin; t += pas) if (new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t).getTime() >= depuis) liste.push(t);
+      for (; t + pas <= s.fin; t += pas) if (new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t).getTime() >= depuis) liste.push(t);
       var nom = (H.quand(s, d) === 'aujourd’hui' ? (s.debut < 900 ? 'Ce midi' : 'Ce soir') : H.quand(s, d).replace(/^./, function (c) { return c.toUpperCase(); }) + (s.debut < 900 ? ' midi' : ' soir'));
       return { s: s, nom: nom, liste: liste, asap: s.enCours && liste.length > 0 && d.getTime() + delai * 60000 >= depuis };
     }).filter(function (g) { return g.liste.length; });
@@ -265,14 +315,14 @@
     titre.textContent = SANS_LIV ? 'À emporter' : 'Livraison ou à emporter';
     var i = etat.infos, groupes = creneaux(i.mode);
     var options = groupes.map(function (g, gi) {
-      return '<optgroup label="' + esc(g.nom) + '">' + (g.asap && gi === 0 ? '<option value="' + gi + '|asap">Dès que possible (≈ ' + delaiPanier(i.mode) + ' min)</option>' : '') +
-        g.liste.map(function (t) { return '<option value="' + gi + '|' + t + '">' + esc(g.nom) + ' · ' + H.hm(t) + '</option>'; }).join('') + '</optgroup>';
+      return '<optgroup label="' + esc(g.nom) + '">' + (g.asap && gi === 0 ? '<option value="' + gi + '|asap">Dès que possible (entre ' + dureeTxt(delaiPanier(i.mode)) + ' et ' + dureeTxt(delaiPanier(i.mode) + LARGEUR) + ')</option>' : '') +
+        g.liste.map(function (t) { return '<option value="' + gi + '|' + t + '">' + esc(g.nom) + ' · ' + H.hm(t) + ' – ' + H.hm(t + LARGEUR) + '</option>'; }).join('') + '</optgroup>';
     }).join('');
     corps.innerHTML = '<form class="form" data-form novalidate>' +
       (SANS_LIV ? '<p class="note-delai">La livraison est suspendue quelques jours, le temps de la mettre à jour.</p>' : '<div class="segment" role="radiogroup" aria-label="Mode">' +
       '<label><input type="radio" name="mode" value="livraison"' + (i.mode === 'livraison' ? ' checked' : '') + '><span>' + ICO.scooter + 'Livraison</span></label>' +
       '<label><input type="radio" name="mode" value="retrait"' + (i.mode === 'retrait' ? ' checked' : '') + '><span>' + ICO.sac + 'À emporter</span></label></div>') +
-      '<label class="champ"><span>Pour quand ?</span><select name="creneau" required>' + options + '</select></label>' +
+      '<label class="champ"><span>Votre créneau</span><select name="creneau" required>' + options + '</select></label>' +
       (i.mode === 'livraison' ? '<label class="champ"><span>Adresse de livraison</span><input name="adresse" autocomplete="street-address" placeholder="N° et rue, bâtiment, étage" value="' + esc(i.adresse) + '" required></label>' +
         '<label class="champ"><span>Commune ou quartier</span><select name="lieu" required>' + optionsLieux(i.lieu) + '</select></label>' +
         (i.lieu === CFG.livraison.cheminRural ? '<label class="champ"><span>Numéro du chemin rural</span><input name="chemin" inputmode="numeric" maxlength="3" value="' + esc(i.chemin) + '" required></label>' : '') : '') +
@@ -305,7 +355,7 @@
     var f = $('[data-form]'), i = etat.infos, err = [];
     f.querySelectorAll('.champ').forEach(function (c) { c.classList.remove('erreur'); });
     var marque = function (n, msg) { var c = f[n] && f[n].closest('.champ'); if (c) c.classList.add('erreur'); err.push(msg); };
-    if (!i.creneau) err.push('Choisissez une heure.');
+    if (!i.creneau) err.push('Choisissez un créneau.');
     if (i.mode === 'livraison') {
       if (i.adresse.length < 5) marque('adresse', 'Indiquez l’adresse de livraison.');
       var z = zoneDe(i.lieu, i.chemin);
@@ -330,14 +380,14 @@
   function libelleCreneau() {
     var c = etat.infos.creneau || '', g = creneaux(etat.infos.mode)[+c.split('|')[0]];
     if (!g) return '';
-    return c.split('|')[1] === 'asap' ? 'Dès que possible' : g.nom + ' à ' + H.hm(+c.split('|')[1]);
+    return c.split('|')[1] === 'asap' ? 'Dès que possible' : g.nom + ', entre ' + H.hm(+c.split('|')[1]) + ' et ' + H.hm(+c.split('|')[1] + LARGEUR);
   }
   function rendreRecap() {
     var i = etat.infos, total = sousTotal() + frais();
     titre.textContent = 'Votre commande';
     corps.innerHTML =
       '<div class="recap"><small>' + (i.mode === 'livraison' ? 'Livraison' : 'À emporter') + '</small><b>' + esc(libelleCreneau()) + '</b>' +
-      (i.mode === 'livraison' ? '<span>' + esc(i.adresse) + ', ' + esc(i.lieu) + (i.lieu === CFG.livraison.cheminRural ? ' n° ' + esc(i.chemin) : '') + '</span>' : '<span>1 bis rue Porte Olivier, place de la Madeleine</span>') + '</div>' +
+      (i.mode === 'livraison' ? '<span>' + esc(i.adresse) + ', ' + esc(i.lieu) + (i.lieu === CFG.livraison.cheminRural ? ' n° ' + esc(i.chemin) : '') + '</span>' : '<span>1 bis rue Porte Olivier, place de la Madeleine</span>') + '<p class="note-minute">' + NOTE_MINUTE + '</p></div>' +
       '<div class="recap"><small>Vos coordonnées</small><span>' + esc(i.nom) + ' · ' + esc(i.tel) + '</span>' + (i.commentaire ? '<span>« ' + esc(i.commentaire) + ' »</span>' : '') + '</div>' +
       '<div class="recap"><small>' + nbArticles() + ' article' + (nbArticles() > 1 ? 's' : '') + '</small><div class="recap-lignes">' +
       etat.panier.map(function (l) { var p = CARTE[l.id]; return '<div><span>' + l.qte + ' × ' + esc(p.n) + (l.choix ? ' (' + esc(l.choix) + ')' : '') + '</span><span>' + euros(p.p * l.qte) + '</span></div>'; }).join('') + '</div></div>';
@@ -489,8 +539,8 @@
      30 s ; si le client revient sur le site, sa commande en cours se rouvre (une fois par visite).
      Seul l'identifiant (impossible a deviner) est garde dans le telephone. */
   var SUIVI = 'nikkie-suivi', minuteurSuivi = null;
-  function hmDe(iso) { var h = new Date(iso); return h.getHours() + 'h' + String(h.getMinutes()).padStart(2, '0'); }
-  function titreHeure(c) { return (c.mode === 'livraison' ? 'Livrée vers ' : 'Prête à ') + hmDe(c.heure_prevue); }
+  function hmDe(t) { var h = new Date(t); return H.hm(h.getHours() * 60 + h.getMinutes()); }
+  function titreHeure(c) { var t = Date.parse(c.heure_prevue); return (c.mode === 'livraison' ? 'Livrée entre ' : 'Prête entre ') + hmDe(t) + ' et ' + hmDe(t + LARGEUR * 60000); }
   function etatSuivi(c) {
     var liv = c.mode === 'livraison';
     return { recue: 'En préparation', prete: liv ? 'Prête, elle part bientôt en livraison' : 'Prête : vous pouvez venir la chercher', remise: liv ? 'Partie en livraison' : 'Récupérée. Bon appétit !', annulee: 'Commande annulée. Une question ? Appelez-nous au ' + (CFG.tel || '') + '.' }[c.statut] || 'En préparation';
@@ -521,6 +571,7 @@
       '<h3 data-suivi-heure>' + titreHeure(c) + '</h3>' +
       '<p class="confirme-etat" data-suivi-etat></p><p class="confirme-nouvelle" data-suivi-nouvelle hidden>Le restaurant a mis à jour l’heure de votre commande.</p>' +
       '<p>' + (c.mode === 'livraison' ? 'Le livreur vous appelle en arrivant.' + (especes ? ' Préparez ' + euros(c.total_cents / 100) + ' en espèces : il n’a pas de terminal de carte.' : ' Rien à régler à la porte : c’est déjà payé.') : 'À récupérer au 1 bis rue Porte Olivier, place de la Madeleine. Donnez votre numéro au comptoir.') + '</p>' +
+      '<p class="note-minute">' + NOTE_MINUTE + '</p>' +
       '<p class="confirme-total">' + (especes ? 'À régler sur place' + (c.moyen_sur_place === 'carte' ? ' par carte bancaire' : c.moyen_sur_place === 'especes' ? ' en espèces' : '') + ' : ' : 'Payé : ') + euros(c.total_cents / 100) + '</p></div>';
     pied.innerHTML = '<button type="button" class="bouton bouton-ligne" data-fermer-panier>Fermer</button>';
     suivre(c, h0);
@@ -574,14 +625,16 @@
 
   pied.addEventListener('click', function (e) {
     if (e.target.closest('[data-suite]')) {
-      if (ecran === 'panier') { ecran = 'infos'; rendre(); return; }
-      if (ecran === 'infos') { lireForm(); if (verifier()) { ecran = 'recap'; rendre(); } return; }
+      if (ecran === 'panier') { ecran = 'infos'; rendre(); verifierPause(); return; }
+      if (ecran === 'infos') { lireForm(); if (verifier()) { ecran = 'recap'; rendre(); verifierPause(); } return; }
     }
     var es = e.target.closest('[data-especes]');
     if (es && !es.disabled) { validerEspeces(es); return; }
     var b = e.target.closest('[data-payer]');
     if (b && !b.disabled) payer(b);
   });
+  verifierPause();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) verifierPause(); });
   corps.addEventListener('input', function (e) { if (e.target.closest('[data-form]')) lireForm(); });
   corps.addEventListener('click', function (e) {
     var r = e.target.closest('[data-reglement]'); if (!r) return;

@@ -13,6 +13,13 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var euros = function (c) { return (c / 100).toFixed(2).replace('.', ',') + ' €'; };
+  // Creneau de 30 min (27/12) : « entre 20h00 et 20h30 ». Une heure en :15 ou :45 vient d'une
+  // page ouverte avant le changement : le client a vu une heure fixe, la cuisine la voit aussi.
+  var quandCmd = function (c, g) {
+    g = g || ['', ''];
+    var t = Date.parse(c.heure_prevue);
+    return c.creneau && new Date(t).getMinutes() % 30 === 0 ? 'entre ' + g[0] + hm(t) + ' et ' + hm(t + 1800000) + g[1] : 'à ' + g[0] + hm(t) + g[1];
+  };
   var hm = function (d) { d = new Date(d); return d.getHours() + 'h' + String(d.getMinutes()).padStart(2, '0'); };
   var lire = function (k, d) { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
   var ecrire = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -251,7 +258,7 @@
     return '<article class="cu-cmd' + (c.paiement === 'sur_place' ? ' cu-cmd-sp' : ' cu-cmd-ok') + (c.imprimee_le || !IMPRESSION ? '' : ' cu-non-imp') + '" data-id="' + c.id + '">' + reglement +
       '<div class="cu-cmd-tete"><b class="cu-num">N° ' + c.numero + '</b>' + ticket + (c.statut === 'recue' && !c.creneau
         ? '<button type="button" class="cu-heure cu-heure-btn" data-heure>' + (c.mode === 'livraison' ? 'À livrer à <b>' : 'À remettre à <b>') + hm(c.heure_prevue) + '</b><i>Changer</i></button>'
-        : '<span class="cu-heure">' + (c.creneau ? 'Programmée · ' : '') + (c.mode === 'livraison' ? 'À livrer à <b>' : 'À remettre à <b>') + hm(c.heure_prevue) + '</b></span>') + rb + '</div>' +
+        : '<span class="cu-heure">' + (c.creneau ? 'Programmée · ' : '') + (c.mode === 'livraison' ? 'À livrer ' : 'À remettre ') + quandCmd(c, ['<b>', '</b>']) + '</span>') + rb + '</div>' +
       '<p class="cu-client">' + esc(c.nom) + ' · <a href="tel:' + esc(c.telephone) + '">' + esc(c.telephone) + '</a></p>' +
       (c.mode === 'livraison' ? '<p class="cu-mode cu-livraison"><b>Livraison</b> · ' + esc(c.adresse || '') + '</p>' : '<p class="cu-mode"><b>À emporter</b></p>') +
       '<ul class="cu-lignes">' + c.lignes.map(function (l) { return '<li><b>' + l.qte + ' × ' + esc(l.n) + '</b>' + (l.resume ? '<span>' + esc(l.resume) + '</span>' : '') + '</li>'; }).join('') + '</ul>' +
@@ -301,7 +308,7 @@
     var sans = function (s) { return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’‘]/g, "'").replace(/[×]/g, 'x').replace(/[«»]/g, '"').replace(/[^\x20-\x7e]/g, ''); };
     var couper = function (s, larg) { var out = [], m = sans(s).split(' '), l = ''; m.forEach(function (w) { if ((l + ' ' + w).trim().length > larg) { out.push(l); l = w; } else l = (l + ' ' + w).trim(); }); if (l) out.push(l); return out; };
     var t = ESC + '@' + ESC + 'a1' + GS + '!' + '\x11' + 'N ' + c.numero + '\n' + GS + '!' + '\x00';
-    t += ESC + 'E1' + (c.mode === 'livraison' ? 'A LIVRER A ' : 'A REMETTRE A ') + sans(hm(c.heure_prevue)) + '\n' + ESC + 'E0';
+    t += ESC + 'E1' + (c.mode === 'livraison' ? 'A LIVRER ' : 'A REMETTRE ') + sans(quandCmd(c)).toUpperCase().replace(/(\d)H(\d)/g, '$1h$2') + '\n' + ESC + 'E0';
     t += (c.creneau ? 'Commande programmee\n' : '') + (c.mode === 'livraison' ? 'LIVRAISON\n' + couper(c.adresse || '', L).join('\n') : 'A EMPORTER') + '\n' + ESC + 'a0' + '-'.repeat(L) + '\n';
     c.lignes.forEach(function (l) {
       t += ESC + 'E1' + couper(l.qte + ' x ' + l.n, L).join('\n') + '\n' + ESC + 'E0';
@@ -425,7 +432,7 @@
     var f = document.createElement('iframe'); f.className = 'cu-iframe'; document.body.appendChild(f);
     var d = f.contentDocument;
     d.open(); d.write('<!doctype html><meta charset="utf-8"><style>@page{size:80mm auto;margin:0}body{width:72mm;margin:0 4mm;font:13px/1.35 monospace;color:#000}h1{font-size:30px;margin:6px 0;text-align:center}h2{font-size:17px;margin:0 0 6px;text-align:center}hr{border:0;border-top:1px dashed #000}b{font-size:14px}.r{padding-left:10px}</style>' +
-      '<h1>N° ' + c.numero + '</h1><h2>' + (c.mode === 'livraison' ? 'À LIVRER À ' : 'À REMETTRE À ') + hm(c.heure_prevue) + '</h2><div style="text-align:center">' + (c.creneau ? 'Commande programmée<br>' : '') + (c.mode === 'livraison' ? '<b>LIVRAISON</b><br>' + esc(c.adresse || '') : '<b>À EMPORTER</b>') + '</div><hr>' +
+      '<h1>N° ' + c.numero + '</h1><h2>' + (c.mode === 'livraison' ? 'À LIVRER ' : 'À REMETTRE ') + quandCmd(c) + '</h2><div style="text-align:center">' + (c.creneau ? 'Commande programmée<br>' : '') + (c.mode === 'livraison' ? '<b>LIVRAISON</b><br>' + esc(c.adresse || '') : '<b>À EMPORTER</b>') + '</div><hr>' +
       c.lignes.map(function (l) { return '<div><b>' + l.qte + ' × ' + esc(l.n) + '</b>' + (l.resume ? '<div class="r">' + esc(l.resume) + '</div>' : '') + '</div>'; }).join('') + '<hr>' +
       (c.note ? '<div><b>NOTE :</b> ' + esc(c.note) + '</div>' : '') + '<div>' + esc(c.nom) + ' · ' + esc(c.telephone) + '</div>' + (c.paiement === 'sur_place' ? '<h2>À PAYER : ' + euros(c.total_cents) + ({ especes: ' · ESPÈCES', carte: ' · CARTE' }[c.moyen_sur_place] || '') + '</h2>' : '<div>PAYÉ EN LIGNE : ' + euros(c.total_cents) + '</div>'));
     d.close();
@@ -472,9 +479,9 @@
   /* La fiche « Que faire si… » : les situations du service, dans les mots
      de la cuisine. Elle s'imprime aussi, pour l'afficher au mur. */
   var AIDE = [
-    ['Une commande arrive', 'Ça sonne et elle s’affiche dans <b>À préparer</b>. Prépare-la pour l’heure écrite en gros (« À remettre à … »). Quand elle est prête, touche <b>Prête</b>. Quand le client la récupère, vérifie son <b>numéro</b>, puis touche <b>Remise au client</b>.'],
+    ['Une commande arrive', 'Ça sonne et elle s’affiche dans <b>À préparer</b>. Prépare-la pour l’heure ou le créneau écrit en gros (« À remettre entre 20h00 et 20h30 »). Quand elle est prête, touche <b>Prête</b>. Quand le client la récupère, vérifie son <b>numéro</b>, puis touche <b>Remise au client</b>.'],
     IMPRESSION && ['Le ticket ne sort pas', 'La commande devient rouge (« Ticket pas imprimé ») et un bandeau te prévient. Si les tickets partent du <b>téléphone</b>, vérifie que l’appli y est <b>ouverte</b>, puis touche <b>Renvoyer le ticket</b> sur la tablette. Sinon, vérifie le <b>papier</b>, que l’imprimante est <b>allumée</b> et que son <b>câble réseau</b> est branché. Puis touche <b>Réimprimer</b> sur la commande. Pour tester : <b>Réglages → Ticket de test</b>. En attendant, prépare la commande en lisant l’écran : tout y est.'],
-    ['Trop de monde, on ne suit plus', 'Touche <b>Pause</b>, en petit en haut à droite. Le site n’accepte plus de nouvelles commandes ; celles déjà payées restent à préparer. Quand ça se calme, touche <b>Reprendre les commandes</b>.'],
+    ['Trop de monde, on ne suit plus', 'Touche <b>Pause</b>, en petit en haut à droite. Le site n’accepte plus de nouvelles commandes et un bandeau propose aux clients de patienter ou d’appeler ; celles déjà payées restent à préparer. Quand ça se calme, touche <b>Reprendre les commandes</b>.'],
     ['Il n’y a plus d’un produit', 'Touche <b>Plats épuisés</b>, puis le plat : il disparaît du site tout de suite. <b>Pense à le remettre</b> quand il revient (même bouton), sinon il reste caché.'],
     ['Un plat déjà payé manque', 'Appelle le client (son numéro est sur la commande) et propose-lui autre chose. S’il préfère être remboursé, préviens le <b>gérant</b> : il rembourse le plat depuis sa page, le client est recrédité sur sa carte.'],
     ['Le client ne vient pas', 'Appelle-le : son numéro est sur la commande. Si elle est <b>payée en ligne</b>, garde-la et ne la marque <b>Remise</b> que quand il l’a vraiment récupérée. Si elle est <b>à payer sur place</b> et qu’il ne viendra pas, touche <b>Annuler</b>.'],
@@ -603,7 +610,7 @@
     if (t.closest('[data-actualiser]')) { location.reload(); return; }
     if (t.closest('[data-pause]')) {
       var p = !donnees.snack.pause;
-      if (p && !confirm('Mettre les commandes en ligne en pause ? Les commandes déjà payées restent à préparer.')) return;
+      if (p && !confirm('Mettre les commandes en ligne en pause ? Un bandeau prévient les clients. Les commandes déjà payées restent à préparer.')) return;
       appel('pause', { valeur: p }).then(function () { donnees.snack.pause = p; majEtat(); });
       return;
     }

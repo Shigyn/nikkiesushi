@@ -81,7 +81,7 @@ export const COMMANDE = {
   // Fermetures exceptionnelles affichees par le site. A enregistrer AUSSI dans l'espace pro
   // (Fermetures) : c'est la base qui fait refuser la commande par le serveur.
   fermetures: [{ du: '2026-12-24T17:00:00+01:00', au: '2026-12-26T00:00:00+01:00' }],
-  pas: 15,
+  pas: 30, // creneaux de 30 min (Nicolas, 27/12)
 };
 
 // Extraits d'avis Google reels (fiche Nikkie Sushi), raccourcis.
@@ -93,7 +93,7 @@ export const AVIS = [
 
 export const FAQ = [
   { q: 'C’est quoi, la cuisine nikkei ?', a: 'Une cuisine née au Pérou à la fin du XIXe siècle, quand des Japonais émigrés ont adapté leurs recettes aux produits locaux : piment péruvien à la place du wasabi, citron vert, mangue, maïs. On la retrouve dans nos sushis nikkei, nos ceviches et nos tacos.' },
-  { q: 'Livrez-vous à domicile ?', a: 'Oui, à Béziers et dans les villages autour, pendant nos services du midi et du soir (sauf le lundi et le dimanche midi), à partir de 30 € de commande. Commandez en ligne, choisissez votre heure, et nous vous livrons.' },
+  { q: 'Livrez-vous à domicile ?', a: 'Oui, à Béziers et dans les villages autour, pendant nos services du midi et du soir (sauf le lundi et le dimanche midi), à partir de 30 € de commande. Commandez en ligne, choisissez votre créneau, et nous vous livrons.' },
   { q: 'Comment payer ma commande ?', a: 'En ligne par carte bancaire à partir de 30 € de commande, sur une page de paiement sécurisée. À emporter, vous pouvez aussi régler au comptoir, en espèces ou par carte. En livraison, c’est en ligne ou en espèces au livreur : il n’a pas de terminal de carte. Votre commande part en cuisine dès qu’elle est payée ou validée.' },
   { q: 'Faut-il réserver pour manger sur place ?', a: 'C’est conseillé : la salle compte douze couverts, plus la terrasse sur la place de la Madeleine. Les réservations se font par téléphone au 07 50 65 01 24.' },
   { q: 'Avez-vous des plats végétariens ?', a: 'Oui : Veggie Box, poke veggie, california veggie, spring rolls veggie, maki avocat cheese, guacamole et edamame.' },
@@ -103,8 +103,8 @@ export const FAQ = [
 export const FAQ_LIVRAISON = [
   { q: 'Où livrez-vous ?', a: 'À Béziers et dans une soixantaine de communes autour, de Sérignan à Vias. Le prix de la livraison dépend de la commune : 3 € à Béziers, de 3 € à 12 € dans les communes autour. Vous le voyez avant de valider. Plus loin (Agde, Pézenas, Narbonne, Bédarieux…), appelez-nous pour une commande spéciale.' },
   { q: 'Y a-t-il un minimum de commande ?', a: 'Oui, 30 € pour la livraison. Il n’y a pas de minimum pour une commande à emporter.' },
-  { q: 'Combien de temps faut-il compter ?', a: 'Nous préparons tout à la minute. Comptez environ 45 minutes en livraison, 20 minutes à emporter, un peu plus le vendredi et le samedi soir. Vous pouvez aussi choisir votre heure.' },
-  { q: 'Puis-je commander à l’avance ?', a: 'Oui. Même quand le restaurant est fermé, vous pouvez commander pour le prochain service et choisir l’heure qui vous arrange.' },
+  { q: 'Combien de temps faut-il compter ?', a: 'Nous préparons tout à la minute. Comptez environ 45 minutes en livraison, 20 minutes à emporter, un peu plus le vendredi et le samedi soir. Vous pouvez aussi choisir votre créneau de 30 minutes.' },
+  { q: 'Puis-je commander à l’avance ?', a: 'Oui. Même quand le restaurant est fermé, vous pouvez commander pour le prochain service et choisir le créneau qui vous arrange.' },
   { q: 'Comment payer ?', a: 'En ligne par carte bancaire au moment de commander, ou en espèces au livreur. Il n’a pas de terminal de carte : si vous payez en espèces, prévoyez l’appoint si possible.' },
 ];
 
