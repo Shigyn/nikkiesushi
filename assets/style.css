@@ -77,6 +77,16 @@ p { margin: 0 0 1em; }
 /* ---------- annonce du jour ---------- */
 .annonce { margin: 0; padding: 9px 16px; background: var(--rouge); color: #fff; text-align: center; font-size: .93rem; font-weight: 600; line-height: 1.4; }
 .annonce[hidden] { display: none; }
+.annonce-courte { background: linear-gradient(90deg, var(--or-fonce), var(--or) 30%, var(--or) 70%, var(--or-fonce)); color: #1a1408; font-weight: 500; }
+.annonce-courte b { font-weight: 700; }
+/* Carte courte (31/12) : <html class="carte-courte"> pose par le bandeau, seulement ce jour-la. */
+.si-courte { display: none; }
+.carte-courte .si-courte { display: block; }
+.carte-courte .hors-courte { display: none !important; }
+.mot-courte { margin-top: 34px; padding: 28px clamp(20px, 4vw, 40px); border: 1px solid var(--ligne-forte); border-radius: var(--r-grand); background: var(--carte); }
+.mot-courte h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); margin: 0 0 12px; color: var(--or-clair); }
+.mot-courte p { margin: 0; max-width: 68ch; color: var(--texte); line-height: 1.65; }
+.mot-courte .mot-signature { margin-top: 12px; font-family: var(--serif); color: var(--or); }
 .annonce a { color: inherit; }
 .annonce a, .panier-etat a { white-space: nowrap; }
 .note-minute { margin: 8px 0 0; font-size: .86rem; line-height: 1.45; color: var(--or-clair); }

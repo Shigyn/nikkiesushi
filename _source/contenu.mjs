@@ -81,6 +81,19 @@ export const COMMANDE = {
   // Fermetures exceptionnelles affichees par le site. A enregistrer AUSSI dans l'espace pro
   // (Fermetures) : c'est la base qui fait refuser la commande par le serveur.
   fermetures: [{ du: '2026-12-24T17:00:00+01:00', au: '2026-12-26T00:00:00+01:00' }],
+  // Carte courte (Nicolas, 28/12) : entre `du` et `au`, seuls ces plats se commandent en ligne.
+  // Le site cache le reste et le serveur (ns-commande, a redeployer) refuse. `categories` : prises en entier.
+  // `annonceDes` : a partir de quand le bandeau previent. Passe `au`, tout s'efface seul.
+  carteCourte: {
+    annonceDes: '2026-12-28T00:00:00+01:00', du: '2026-12-31T00:00:00+01:00', au: '2027-01-01T00:00:00+01:00',
+    plats: ['nikkie-salmon', 'duo-box', 'nikki-box'], categories: ['entrees'],
+    refus: 'Pour le réveillon, la carte est réduite à la Nikki Box, la Duo Box, le Nikkie Salmon et aux accompagnements.',
+    avant: '<b>Jeudi 31 décembre, carte courte :</b> Nikki Box, Duo Box, Nikkie Salmon et accompagnements, pour servir à chacun du frais préparé à la minute.',
+    jour: '<b>Carte courte pour le réveillon.</b> Face à la forte demande, moins de recettes pour servir à chacun du frais, fait à la minute.',
+    titre: 'Pour le réveillon, on va à l’essentiel',
+    texte: 'Vous êtes très nombreux à commander aujourd’hui, merci ! Plutôt que de préparer vos sushis à l’avance, nous avons choisi de réduire la carte : la Nikki Box, la Duo Box, le Nikkie Salmon et tous nos accompagnements. Moins de recettes, mais du poisson frais et des rouleaux préparés à la minute pour tout le monde. La carte complète revient juste après.',
+    signature: 'Belle fin d’année, toute l’équipe de Nikkie Sushi',
+  },
   pas: 30, // creneaux de 30 min (Nicolas, 27/12)
 };
 

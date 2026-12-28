@@ -45,11 +45,21 @@
     return true;
   }
 
+  // Carte courte (31/12) : ce jour-la, seuls les plats de la liste se commandent ; le serveur refuse les autres.
+  function courte() { var c = CFG.carteCourte, t = Date.now(); return c && t >= Date.parse(c.du) && t < Date.parse(c.au) ? c : null; }
+  function sansHorsCourte() {
+    var c = courte(); if (!c || !CARTE) return;
+    var reste = etat.panier.filter(function (l) { return c.plats.indexOf(l.id) >= 0; });
+    if (reste.length === etat.panier.length) return;
+    etat.panier = reste; garder();
+    setTimeout(function () { toast('Votre panier a été adapté à la carte du jour.'); }, 0);
+  }
+
   var CARTE = null;
   var chargement = fetch(CFG.racine + 'assets/carte.json').then(function (r) { return r.json(); }).then(function (c) {
     CARTE = c;
     etat.panier = etat.panier.filter(function (l) { return CARTE[l.id]; });
-    sansAlcool();
+    sansAlcool(); sansHorsCourte();
     majBarre();
   }).catch(function () {});
 
@@ -82,6 +92,7 @@
   function ajouter(id, choix, bouton) {
     var p = CARTE[id]; if (!p) return;
     if (p.alcool && etat.infos.mode === 'retrait') { toast('Les boissons alcoolisées ne sont pas vendues à emporter.'); return; }
+    var cc = courte(); if (cc && cc.plats.indexOf(id) < 0) { toast('Pas disponible aujourd’hui : la carte est réduite.'); return; }
     var cle = id + (choix ? '|' + choix : '');
     var l = etat.panier.filter(function (x) { return x.k === cle; })[0];
     if (l) l.qte++; else etat.panier.push({ k: cle, id: id, choix: choix || null, qte: 1 });
@@ -151,7 +162,7 @@
       voile.hidden = false; panier.setAttribute('aria-hidden', 'false');
       requestAnimationFrame(function () { voile.classList.add('visible'); panier.classList.add('ouvert'); });
       document.documentElement.style.overflow = 'hidden';
-      rendre(); majBarre(); verifierPause();
+      sansHorsCourte(); rendre(); majBarre(); verifierPause();
       setTimeout(function () { $('[data-fermer-panier]').focus(); }, 50);
     });
   }
@@ -171,7 +182,6 @@
   /* Creneaux de 30 min (Nicolas, 27/12) : plus jamais une heure fixe annoncee au client. */
   var LARGEUR = CFG.pas || 30;
   var NOTE_MINUTE = 'Tout est préparé à la minute : selon le nombre de commandes en même temps, l’heure peut légèrement varier. Merci de votre patience.';
-  function dureeTxt(m) { var h = Math.floor(m / 60), r = m % 60; return h ? h + ' h' + (r ? ' ' + String(r).padStart(2, '0') : '') : r + ' min'; }
 
   /* La pause (Nicolas, 27/12) : le restaurant coupe les commandes quand il y en a trop.
      Le client doit le voir tout de suite, pas au moment de payer : bandeau en haut de
@@ -197,13 +207,27 @@
     if (change && panier.classList.contains('ouvert') && ecran !== 'fini') rendre();
     if (change && !oui) toast('Les commandes en ligne sont rouvertes.');
   }
+  /* Les creneaux deja pris (complets, ou trop pres d'une commande en cours) sont caches : depuis
+     le 28/12 il n'y a plus de « Des que possible », le client ne doit pas tomber sur un refus. */
+  var PRIS = [];
+  function poserPris(l) {
+    if (JSON.stringify(l) === JSON.stringify(PRIS)) return;
+    PRIS = l;
+    var sel = ecran === 'infos' && panier.classList.contains('ouvert') && corps.querySelector('[name=creneau]');
+    if (!sel) return;
+    var avant = sel.value, o = optionsCreneaux(creneaux(etat.infos.mode));
+    if (!o) { lireForm(); rendre(); return; }
+    sel.innerHTML = o;
+    if (avant && sel.querySelector('option[value="' + avant + '"]')) sel.value = avant;
+    lireForm();
+  }
   function verifierPause(force) {
     if (CFG.paiement === 'apercu') return;
     if (!heuresDeCommande()) { if (PAUSE) poserPause(false); return; }
-    try { var m = JSON.parse(sessionStorage.getItem(CLE_PAUSE) || 'null'); if (!force && m && Date.now() - m.t < 30000) { poserPause(m.p); return; } } catch (x) {}
-    appelNs({ action: 'etat' }).then(function (j) {
-      try { sessionStorage.setItem(CLE_PAUSE, JSON.stringify({ t: Date.now(), p: !!j.pause })); } catch (x) {}
-      poserPause(!!j.pause);
+    try { var m = JSON.parse(sessionStorage.getItem(CLE_PAUSE) || 'null'); if (!force && m && Date.now() - m.t < 30000) { poserPause(m.p); poserPris(m.c || []); return; } } catch (x) {}
+    appelNs({ action: 'etat', appareil: appareil() }).then(function (j) {
+      try { sessionStorage.setItem(CLE_PAUSE, JSON.stringify({ t: Date.now(), p: !!j.pause, c: j.creneaux_pleins || [] })); } catch (x) {}
+      poserPause(!!j.pause); poserPris(j.creneaux_pleins || []);
     }).catch(function () {});
   }
 
@@ -306,18 +330,23 @@
       var t = Math.ceil((depart - pas / 2) / pas) * pas, liste = [];
       // Livraison bloquee jusqu'a une heure precise (`depuis`) : on saute les creneaux d'avant.
       var depuis = mode === 'livraison' && CFG.livraison.depuis ? Date.parse(CFG.livraison.depuis) : 0;
-      for (; t + pas <= s.fin; t += pas) if (new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t).getTime() >= depuis) liste.push(t);
+      for (; t + pas <= s.fin; t += pas) { var dt = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, t); if (dt.getTime() >= depuis && PRIS.indexOf(dt.toISOString()) < 0) liste.push(t); }
       var nom = (H.quand(s, d) === 'aujourd’hui' ? (s.debut < 900 ? 'Ce midi' : 'Ce soir') : H.quand(s, d).replace(/^./, function (c) { return c.toUpperCase(); }) + (s.debut < 900 ? ' midi' : ' soir'));
-      return { s: s, nom: nom, liste: liste, asap: s.enCours && liste.length > 0 && d.getTime() + delai * 60000 >= depuis };
+      return { s: s, nom: nom, liste: liste };
     }).filter(function (g) { return g.liste.length; });
+  }
+  // Toujours une fourchette de 30 min (Nicolas, 28/12) : plus de « Des que possible » avec une heure
+  // a la minute. Il ne reste que dans l'apercu, hors des heures de service.
+  function optionsCreneaux(groupes) {
+    return groupes.map(function (g, gi) {
+      return '<optgroup label="' + esc(g.nom) + '">' + (g.asap ? '<option value="' + gi + '|asap">Dès que possible</option>' : '') +
+        g.liste.map(function (t) { return '<option value="' + gi + '|' + t + '">' + esc(g.nom) + ', entre ' + H.hm(t) + ' et ' + H.hm(t + LARGEUR) + '</option>'; }).join('') + '</optgroup>';
+    }).join('');
   }
   function rendreInfos() {
     titre.textContent = SANS_LIV ? 'À emporter' : 'Livraison ou à emporter';
     var i = etat.infos, groupes = creneaux(i.mode);
-    var options = groupes.map(function (g, gi) {
-      return '<optgroup label="' + esc(g.nom) + '">' + (g.asap && gi === 0 ? '<option value="' + gi + '|asap">Dès que possible (entre ' + dureeTxt(delaiPanier(i.mode)) + ' et ' + dureeTxt(delaiPanier(i.mode) + LARGEUR) + ')</option>' : '') +
-        g.liste.map(function (t) { return '<option value="' + gi + '|' + t + '">' + esc(g.nom) + ' · ' + H.hm(t) + ' – ' + H.hm(t + LARGEUR) + '</option>'; }).join('') + '</optgroup>';
-    }).join('');
+    var options = optionsCreneaux(groupes);
     corps.innerHTML = '<form class="form" data-form novalidate>' +
       (SANS_LIV ? '<p class="note-delai">La livraison est suspendue quelques jours, le temps de la mettre à jour.</p>' : '<div class="segment" role="radiogroup" aria-label="Mode">' +
       '<label><input type="radio" name="mode" value="livraison"' + (i.mode === 'livraison' ? ' checked' : '') + '><span>' + ICO.scooter + 'Livraison</span></label>' +
@@ -344,7 +373,7 @@
         : 'Plus de créneau aujourd’hui : les commandes en ligne rouvrent demain dès ' + H.hm(CFG.ouvertureCommandes || 0).replace(':00', '') + '. Vous pouvez aussi nous appeler.') + '</p>';
     }
     if (delaiPanier(i.mode) > (i.mode === 'livraison' ? CFG.livraison.delaiMin : CFG.retrait.delaiMin) && groupes.length)
-      corps.querySelector('.champ').insertAdjacentHTML('afterend', '<p class="note-delai">La Nikki Box demande 1 h de préparation : les heures proposées en tiennent compte.</p>');
+      corps.querySelector('.champ').insertAdjacentHTML('afterend', '<p class="note-delai">La Nikki Box demande 1 h de préparation : les créneaux proposés en tiennent compte.</p>');
   }
   function lireForm() {
     var f = $('[data-form]'); if (!f) return;
@@ -369,7 +398,7 @@
     var midi = etat.panier.some(function (l) { return CARTE[l.id].midi; });
     if (midi && i.creneau) {
       var g = creneaux(i.mode)[+i.creneau.split('|')[0]];
-      if (g && g.s && g.s.debut >= 900) err.push('Les formules du midi ne sont servies qu’au service du midi : choisissez une heure le midi, ou retirez-les.');
+      if (g && g.s && g.s.debut >= 900) err.push('Les formules du midi ne sont servies qu’au service du midi : choisissez un créneau le midi, ou retirez-les.');
     }
     var a = $('[data-alerte]');
     a.hidden = !err.length; a.textContent = err[0] || '';
@@ -499,7 +528,7 @@
     var d = demande(), cle = JSON.stringify(d);
     var suite = PAIEMENT && PAIEMENT.cle === cle ? Promise.resolve(PAIEMENT.rep) : appelNs(d).then(function (rep) { PAIEMENT = { cle: cle, rep: rep }; return rep; });
     suite.then(function (rep) { return chargerStripe().then(function () { monter(rep); }); })
-      .catch(function (e) { var z = $('[data-ps]'); if (z) z.innerHTML = ''; alertePaiement(e.message); });
+      .catch(function (e) { var z = $('[data-ps]'); if (z) z.innerHTML = ''; alertePaiement(e.message); verifierPause(true); });
   }
   function monter(rep) {
     var zone = $('[data-ps]'); if (!zone) return;
@@ -531,7 +560,7 @@
     b.disabled = true; b.textContent = 'Envoi au restaurant…'; alertePaiement('');
     appelNs(Object.assign(demande(), { mode_paiement: 'especes', moyen_sur_place: moyen }))
       .then(function (rep) { PAIEMENT = null; confirmation(rep.commande, true); })
-      .catch(function (e) { b.disabled = false; b.innerHTML = ICO.sac + ' Valider ma commande'; alertePaiement(e.message); });
+      .catch(function (e) { b.disabled = false; b.innerHTML = ICO.sac + ' Valider ma commande'; alertePaiement(e.message); verifierPause(true); });
   }
   // La commande est payee (ou a regler en especes) : elle part en cuisine ; le client voit le recapitulatif.
   /* Suivi en direct (19/11, comme Anas Grill) : la cuisine peut changer l'heure d'une

@@ -18,7 +18,7 @@ const ICI = path.dirname(new URL(import.meta.url).pathname).replace(/^\/([A-Z]:)
 const PROD = process.env.PROD === '1';
 const URL_SITE = PROD ? 'https://www.nikkiesushi.com/' : 'https://shigyn.github.io/nikkiesushi/';
 const PHOTOS = JSON.parse(fs.readFileSync(path.join(ICI, '_source', 'photos.json'), 'utf8'));
-const V = '40';
+const V = '41';
 // Paiement Stripe des que la cle publique est donnee (meme schema qu'Anas Grill).
 // Sans cle, le site repasse en apercu et plus rien n'arrive en cuisine : en apercu,
 // on prend toute seule la cle TEST du projet (meme garde-fou qu'Anas Grill, 22/10).
@@ -46,6 +46,17 @@ const prix = (p) => (Number.isInteger(p) ? `${p}` : p.toFixed(2).replace('.', ',
 // Le nom de chaque categorie en japonais, en grand contour or face au titre (Nicolas, 17/10 : « la carte fait vide »).
 const KANJI = { plateaux: '盛合せ', box: '箱', midi: '昼', 'nikkei-rolls': '巻', 'sushi-tacos': '寿司', ceviche: '魚', poke: '丼', sashimi: '刺身', 'tataki-chirashi': '炙り', 'donburi-nouilles': '麺', 'maki-rolls': '巻物', entrees: '前菜', desserts: '甘味', boissons: '飲物' };
 const TOUS = CARTE.flatMap((c) => c.items.map((i) => ({ ...i, cat: c.id })));
+// Carte courte du 31 (contenu.mjs) : la liste complete des plats qui restent commandables ce jour-la.
+const COURTE = COMMANDE.carteCourte;
+if (COURTE) {
+  COURTE.plats = TOUS.filter((i) => COURTE.plats.includes(i.id) || COURTE.categories.includes(i.cat)).map((i) => i.id);
+  delete COURTE.categories;
+}
+const COURTE_UTILE = !!COURTE && Date.now() < Date.parse(COURTE.au);
+if (COURTE && !COURTE_UTILE) delete COMMANDE.carteCourte;
+// Ce qui disparait ce jour-la porte la classe `hors-courte` (cachee par style.css quand <html> a `carte-courte`).
+const hors = (oui) => (COURTE_UTILE && oui ? ' hors-courte' : '');
+const horsCourte = (i) => COURTE_UTILE && !COURTE.plats.includes(i.id);
 const plat = (id) => { const x = TOUS.find((i) => i.id === id); if (!x) throw new Error('plat inconnu : ' + id); return x; };
 
 function img(r, nom, alt, { eager = false, sizes = '(min-width: 900px) 50vw, 100vw', cls = '' } = {}) {
@@ -147,6 +158,8 @@ ${PROD ? '' : '<meta name="robots" content="noindex,nofollow">\n'}<link rel="can
 <a class="evitement" href="#contenu">Aller au contenu</a>
 ${ANNONCE.texte && Date.now() < Date.parse(ANNONCE.jusqua) ? `<p class="annonce" id="annonce" role="status" hidden>${ANNONCE.texte}</p>
 <script>if (Date.now() < Date.parse('${ANNONCE.jusqua}')) document.getElementById('annonce').hidden = false;</script>` : ''}
+${COURTE_UTILE ? `<p class="annonce annonce-courte" id="annonce-courte" role="status" hidden></p>
+<script>(function () { var t = Date.now(), p = document.getElementById('annonce-courte'), jour = t >= Date.parse('${COURTE.du}'); if (t < Date.parse('${COURTE.annonceDes}') || t >= Date.parse('${COURTE.au}')) return; p.innerHTML = jour ? ${JSON.stringify(COURTE.jour)} : ${JSON.stringify(COURTE.avant)}; p.hidden = false; if (jour) document.documentElement.classList.add('carte-courte'); })();</script>` : ''}
 
 <header class="entete" data-entete>
   <div class="entete-in">
@@ -240,7 +253,7 @@ ${chemin === '' ? '' : `  <div class="cadre pied-bas"><span>${PAGES_SEO.map((p) 
 
 /* ---------------- blocs ---------------- */
 const badges = (i) => [i.maison ? '<span class="badge badge-maison">Spécialité de la maison</span>' : '', i.sig ? '<span class="badge badge-nikkei">Nikkei</span>' : '', i.vg ? '<span class="badge badge-vg">Végétarien</span>' : '', i.midi ? '<span class="badge badge-midi">Le midi</span>' : ''].join('');
-const boutonAjout = (i) => (i.salle || (i.alcool && SANS_LIV)) ? '<span class="plat-sur-place">Sur place</span>' : `<button type="button" class="ajouter" data-ajouter="${i.id}" aria-label="Ajouter ${esc(i.n)} à la commande">${I.plus}</button>`;
+const boutonAjout = (i) => (i.salle || (i.alcool && SANS_LIV)) ? '<span class="plat-sur-place">Sur place</span>' : `${horsCourte(i) ? '<span class="plat-sur-place si-courte">Pas ce jour</span>' : ''}<button type="button" class="ajouter${hors(horsCourte(i))}" data-ajouter="${i.id}" aria-label="Ajouter ${esc(i.n)} à la commande">${I.plus}</button>`;
 
 const carteVedette = (r, id) => {
   const i = plat(id);
@@ -273,8 +286,8 @@ const vignette = (r, i) => (i.photo || PHOTOS_DECO[i.id])
   ? `<div class="plat-vignette">${img(r, i.photo || PHOTOS_DECO[i.id], i.n, { sizes: '(max-width: 760px) 92px, 112px' })}</div>`
   : `<div class="plat-vignette vide" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${PICTO[PICTO_CAT[i.cat] || 'bento']}"/></svg></div>`;
 
-const ligneCarte = (r, i) => `
-      <li class="plat" id="${i.id}">
+const ligneCarte = (r, i, page = '') => `
+      <li class="plat${hors(page === 'carte' && horsCourte(i))}" id="${i.id}">
         ${vignette(r, i)}
         <div class="plat-texte">
           <h3>${esc(i.n)}${i.q ? ` <span class="portion">${esc(i.q)}</span>` : ''}</h3>
@@ -440,18 +453,19 @@ ajouter('carte/', {
 <section class="tete-page">
   <div class="cadre">
     <h1>La carte</h1>
-    <p>${TOUS.length} plats, de la soupe miso à la Nikki Box. Touchez <span class="plus-inline">${I.plus}</span> pour ajouter un plat à votre commande${SANS_LIV ? ', à emporter' : ', en livraison ou à emporter'}.</p>
+    <p class="intro-carte${hors(true)}">${TOUS.length} plats, de la soupe miso à la Nikki Box. Touchez <span class="plus-inline">${I.plus}</span> pour ajouter un plat à votre commande${SANS_LIV ? ', à emporter' : ', en livraison ou à emporter'}.</p>
     ${etat()}
   </div>
 </section>
 <nav class="onglets" aria-label="Catégories de la carte" data-onglets>
-  <div class="onglets-in">${CARTE.map((c) => `<a href="#${c.id}">${esc(c.nom)}</a>`).join('')}</div>
+  <div class="onglets-in">${CARTE.map((c) => `<a class="${hors(c.items.every(horsCourte)).trim()}" href="#${c.id}">${esc(c.nom)}</a>`).join('')}</div>
 </nav>
 <div class="cadre carte">
+  ${COURTE_UTILE ? `<aside class="mot-courte si-courte"><h2>${esc(COURTE.titre)}</h2><p>${esc(COURTE.texte)}</p><p class="mot-signature">${esc(COURTE.signature)}</p></aside>` : ''}
   ${CARTE.map((c) => `
-  <section class="categorie" id="${c.id}" aria-labelledby="t-${c.id}">
+  <section class="categorie${hors(c.items.every(horsCourte))}" id="${c.id}" aria-labelledby="t-${c.id}">
     <div class="categorie-tete"${KANJI[c.id] ? ` data-kanji="${KANJI[c.id]}"` : ''}><h2 id="t-${c.id}">${esc(c.nom)}</h2>${c.intro ? `<p>${esc(c.intro)}</p>` : ''}</div>
-    <ul class="plats">${c.items.map((i) => ligneCarte(r, { ...i, cat: c.id })).join('')}
+    <ul class="plats">${c.items.map((i) => ligneCarte(r, { ...i, cat: c.id }, 'carte')).join('')}
     </ul>
   </section>`).join('')}
   <p class="carte-note">Prix TTC. Liste des allergènes disponible au restaurant et par téléphone. L’abus d’alcool est dangereux pour la santé ; vente d’alcool interdite aux mineurs.</p>
@@ -728,7 +742,7 @@ fs.writeFileSync(path.join(ICI, 'espace', 'version.json'), JSON.stringify({ v: V
 const DOSSIER_NS = path.join(ICI, '..', 'supabase-functions', 'supabase', 'functions', '_ns');
 fs.mkdirSync(DOSSIER_NS, { recursive: true });
 fs.writeFileSync(path.join(DOSSIER_NS, 'ns-carte.ts'), '// Genere par nikkie-sushi/build.mjs — ne pas modifier a la main.\nexport const CARTE: any = ' + JSON.stringify({
-  reglages: { horaires: HORAIRES, livraison: COMMANDE.livraison, retrait: COMMANDE.retrait, pas: COMMANDE.pas, avanceParCreneau: 6, ouvertureCommandes: COMMANDE.ouvertureCommandes, carteMinimum: COMMANDE.carteMinimum },
+  reglages: { horaires: HORAIRES, livraison: COMMANDE.livraison, retrait: COMMANDE.retrait, pas: COMMANDE.pas, avanceParCreneau: 6, ouvertureCommandes: COMMANDE.ouvertureCommandes, carteMinimum: COMMANDE.carteMinimum, ...(COMMANDE.carteCourte ? { carteCourte: { du: COURTE.du, au: COURTE.au, plats: COURTE.plats, refus: COURTE.refus } } : {}) },
   // Le nom vu en cuisine porte la portion (« Sashimi saumon (5 pièces) ») : 2 × = 10 pièces, sans doute possible.
   // Les plats servis en salle seulement (verre de vin) n'existent pas pour le serveur : refusés en ligne.
   plats: Object.fromEntries(TOUS.filter((i) => !i.salle).map((i) => [i.id, { n: /pièce/.test(i.q || '') ? `${i.n} (${i.q})` : i.n, p: i.p, ...(i.choix ? { choix: i.choix } : {}), ...(i.midi ? { midi: 1 } : {}), ...(i.attente ? { attente: i.attente } : {}), ...(i.alcool ? { alcool: 1 } : {}) }])),

@@ -20,12 +20,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700;800&family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=40">
+<link rel="stylesheet" href="../assets/style.css?v=41">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Restaurant","@id":"https://www.nikkiesushi.com/#restaurant","name":"Nikkie Sushi","alternateName":"Nikkie Sushi Béziers","description":"Restaurant de cuisine nikkei (fusion japonaise et péruvienne) place de la Madeleine à Béziers : sushis, ceviches, tacos nikkei, poke bowls. Sur place, à emporter et en livraison.","url":"https://www.nikkiesushi.com/","logo":"https://www.nikkiesushi.com/photos/logo-nikkie-sushi.png","image":["https://www.nikkiesushi.com/photos/partage.jpg","https://www.nikkiesushi.com/photos/nikki-box-terrasse-madeleine-1600.webp"],"telephone":"07 50 65 01 24","email":"nikkiesushi@gmail.com","priceRange":"20–30 €","servesCuisine":["Japonaise","Péruvienne","Nikkei","Sushi"],"acceptsReservations":"Oui, par téléphone","hasMenu":"https://www.nikkiesushi.com/carte/","address":{"@type":"PostalAddress","streetAddress":"1 bis rue Porte Olivier","addressLocality":"Béziers","postalCode":"34500","addressRegion":"Occitanie","addressCountry":"FR"},"geo":{"@type":"GeoCoordinates","latitude":43.3443014,"longitude":3.2123651},"hasMap":"https://maps.google.com/?cid=8935567473499944027","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday","Saturday","Sunday"],"opens":"12:00","closes":"14:30"},{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Thursday","Friday","Saturday","Sunday"],"opens":"18:45","closes":"22:00"}],"sameAs":["https://www.instagram.com/nikkie_sushi/","https://www.facebook.com/profile.php?id=61575464975115","https://www.tiktok.com/@nikkie.sushi"],"potentialAction":{"@type":"OrderAction","target":"https://www.nikkiesushi.com/carte/","deliveryMethod":["http://purl.org/goodrelations/v1#DeliveryModePickUp","http://purl.org/goodrelations/v1#DeliveryModeOwnFleet"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://www.nikkiesushi.com/"},{"@type":"ListItem","position":2,"name":"Sushis à la minute","item":"https://www.nikkiesushi.com/sushi-minute-beziers/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Quelle différence entre sushi, maki et california ?","acceptedAnswer":{"@type":"Answer","text":"Le sushi est une bouchée de riz avec une tranche de poisson posée dessus. Le maki est un rouleau entouré d’algue. Le california est roulé à l’envers, avec le riz à l’extérieur."}},{"@type":"Question","name":"Quels poissons servez-vous ?","acceptedAnswer":{"@type":"Answer","text":"Surtout du saumon, du thon et de la daurade, en sushi, sashimi, ceviche, tataki ou poke. Nous proposons aussi des rolls à la crevette, au poulet et aux légumes."}},{"@type":"Question","name":"Peut-on choisir quand récupérer sa commande ?","acceptedAnswer":{"@type":"Answer","text":"Oui. En ligne, vous choisissez un créneau de 30 minutes pour le retrait ou la livraison, midi ou soir, sauf le mercredi."}}]}]}</script>
 </head>
 <body class="">
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
+<p class="annonce annonce-courte" id="annonce-courte" role="status" hidden></p>
+<script>(function () { var t = Date.now(), p = document.getElementById('annonce-courte'), jour = t >= Date.parse('2026-12-31T00:00:00+01:00'); if (t < Date.parse('2026-12-28T00:00:00+01:00') || t >= Date.parse('2027-01-01T00:00:00+01:00')) return; p.innerHTML = jour ? "<b>Carte courte pour le réveillon.</b> Face à la forte demande, moins de recettes pour servir à chacun du frais, fait à la minute." : "<b>Jeudi 31 décembre, carte courte :</b> Nikki Box, Duo Box, Nikkie Salmon et accompagnements, pour servir à chacun du frais préparé à la minute."; p.hidden = false; if (jour) document.documentElement.classList.add('carte-courte'); })();</script>
 
 <header class="entete" data-entete>
   <div class="entete-in">
@@ -98,7 +100,7 @@
           
           
         </div>
-        <div class="plat-prix"><b class="prix">4,50&nbsp;€</b><button type="button" class="ajouter" data-ajouter="sushi-saumon" aria-label="Ajouter Sushi saumon à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
+        <div class="plat-prix"><b class="prix">4,50&nbsp;€</b><span class="plat-sur-place si-courte">Pas ce jour</span><button type="button" class="ajouter hors-courte" data-ajouter="sushi-saumon" aria-label="Ajouter Sushi saumon à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
       </li>
       <li class="plat" id="sushi-thon">
         <div class="plat-vignette"><img src="../photos/u-b34f42b4a4-800.webp" srcset="../photos/u-b34f42b4a4-800.webp 800w, ../photos/u-b34f42b4a4-1600.webp 800w" sizes="(max-width: 760px) 92px, 112px" alt="Sushi thon" width="800" height="800" loading="lazy" decoding="async"></div>
@@ -109,7 +111,7 @@
           
           
         </div>
-        <div class="plat-prix"><b class="prix">5&nbsp;€</b><button type="button" class="ajouter" data-ajouter="sushi-thon" aria-label="Ajouter Sushi thon à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
+        <div class="plat-prix"><b class="prix">5&nbsp;€</b><span class="plat-sur-place si-courte">Pas ce jour</span><button type="button" class="ajouter hors-courte" data-ajouter="sushi-thon" aria-label="Ajouter Sushi thon à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
       </li>
       <li class="plat" id="sushi-daurade">
         <div class="plat-vignette"><img src="../photos/u-bd7be260a0-800.webp" srcset="../photos/u-bd7be260a0-800.webp 800w, ../photos/u-bd7be260a0-1600.webp 800w" sizes="(max-width: 760px) 92px, 112px" alt="Sushi daurade" width="800" height="800" loading="lazy" decoding="async"></div>
@@ -120,7 +122,7 @@
           
           
         </div>
-        <div class="plat-prix"><b class="prix">5,50&nbsp;€</b><button type="button" class="ajouter" data-ajouter="sushi-daurade" aria-label="Ajouter Sushi daurade à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
+        <div class="plat-prix"><b class="prix">5,50&nbsp;€</b><span class="plat-sur-place si-courte">Pas ce jour</span><button type="button" class="ajouter hors-courte" data-ajouter="sushi-daurade" aria-label="Ajouter Sushi daurade à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
       </li>
       <li class="plat" id="california-saumon-avocat">
         <div class="plat-vignette"><img src="../photos/u-9629fa5ab7-800.webp" srcset="../photos/u-9629fa5ab7-800.webp 800w, ../photos/u-9629fa5ab7-1600.webp 800w" sizes="(max-width: 760px) 92px, 112px" alt="California saumon avocat" width="800" height="800" loading="lazy" decoding="async"></div>
@@ -131,7 +133,7 @@
           
           
         </div>
-        <div class="plat-prix"><b class="prix">6,50&nbsp;€</b><button type="button" class="ajouter" data-ajouter="california-saumon-avocat" aria-label="Ajouter California saumon avocat à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
+        <div class="plat-prix"><b class="prix">6,50&nbsp;€</b><span class="plat-sur-place si-courte">Pas ce jour</span><button type="button" class="ajouter hors-courte" data-ajouter="california-saumon-avocat" aria-label="Ajouter California saumon avocat à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
       </li>
       <li class="plat" id="nikkie-pink">
         <div class="plat-vignette"><img src="../photos/nikkie-pink-saumon-snacke-800.webp" srcset="../photos/nikkie-pink-saumon-snacke-800.webp 800w, ../photos/nikkie-pink-saumon-snacke-1600.webp 1366w" sizes="(max-width: 760px) 92px, 112px" alt="Nikkie Pink" width="1366" height="1229" loading="lazy" decoding="async"></div>
@@ -142,7 +144,7 @@
           <p class="plat-sauce">Sauce mangue miso · mayonnaise</p>
           
         </div>
-        <div class="plat-prix"><b class="prix">13&nbsp;€</b><button type="button" class="ajouter" data-ajouter="nikkie-pink" aria-label="Ajouter Nikkie Pink à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
+        <div class="plat-prix"><b class="prix">13&nbsp;€</b><span class="plat-sur-place si-courte">Pas ce jour</span><button type="button" class="ajouter hors-courte" data-ajouter="nikkie-pink" aria-label="Ajouter Nikkie Pink à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
       </li>
       <li class="plat" id="nikkie-truffe">
         <div class="plat-vignette"><img src="../photos/nikkie-truffe-daurade-800.webp" srcset="../photos/nikkie-truffe-daurade-800.webp 800w, ../photos/nikkie-truffe-daurade-1600.webp 1536w" sizes="(max-width: 760px) 92px, 112px" alt="Nikkie Truffe" width="1536" height="1106" loading="lazy" decoding="async"></div>
@@ -153,7 +155,7 @@
           <p class="plat-sauce">Sauce teriyaki · huile à la truffe · mayonnaise ciboulette</p>
           
         </div>
-        <div class="plat-prix"><b class="prix">16&nbsp;€</b><button type="button" class="ajouter" data-ajouter="nikkie-truffe" aria-label="Ajouter Nikkie Truffe à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
+        <div class="plat-prix"><b class="prix">16&nbsp;€</b><span class="plat-sur-place si-courte">Pas ce jour</span><button type="button" class="ajouter hors-courte" data-ajouter="nikkie-truffe" aria-label="Ajouter Nikkie Truffe à la commande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></button></div>
       </li>
     </ul>
   </div>
@@ -234,10 +236,10 @@
     clientId: '',
     ga4Id: ''
   };
-  window.NIKKIE = {"racine":"../","horaires":[[[720,870],[1125,1320]],[[720,870],[1125,1320]],[[720,870],[1125,1320]],[],[[720,870],[1125,1320]],[[720,870],[1125,1320]],[[720,870],[1125,1320]]],"tel":"07 50 65 01 24","paiement":"stripe","carteMinimum":30,"livraison":{"depuis":"2026-12-20T20:00:00+01:00","suspendue":false,"minimum":30,"delaiMin":45,"joursSans":[1],"servicesSans":[[0,"midi"]],"cheminRural":"Béziers – chemin rural","cheminsZone1":[1,2,3,12,13,18,19,21,22,29,31,53,93,94,96,100,101,102,103,104,105,106,114,123,136,137,145,156],"zones":[{"z":1,"prix":3,"lieux":["Béziers"]},{"z":2,"prix":3,"lieux":["Béziers – Montimas","Boujan","Corneilhan","Lignan","Maraussan","Sauvian","Villeneuve-lès-Béziers"]},{"z":3,"prix":6,"lieux":["Béziers – Golf","Bassan","Cers","Colombiers","Lespignan","Lieuran","Maureilhan","Montady","Pailhès","Sérignan"]},{"z":4,"prix":9,"lieux":["Thézan-lès-Béziers","Cazouls","Coulobres","Espondeilhan","Murviel","Poilhès","Portiragnes","Puimisson","Puissalicon","Servian","Saint-Geniès","Valras","Vendres"]},{"z":5,"prix":12,"lieux":["Alignan","Abeilhan","Autignac","Bessan","Capestang","Cazedarnes","Cessenon","Magalas","Montblanc","Nissan","Portiragnes-Plage","Pouzolles","Puisserguier","Saint-Thibéry","Vias"]},{"z":6,"prix":18,"speciale":true,"lieux":["Agde","Aumes","Cap-d’Agde","Caux","Creissan","Cruzy","Cuxac-d’Aude","Florensac","Gabian","Laurens","Marseillan","Narbonne","Neffiès","Pézenas","Quarante","Roujan","Saint-Chinian"]},{"z":7,"prix":26,"speciale":true,"lieux":["Aspiran","Barau","Bédarieux","Berlou","Carrières","Ginestas","Hérépian","Lamalou","Montagnac","Pinet","Roquebrun","Vieussan"]}]},"retrait":{"delaiMin":45},"ouvertureCommandes":600,"fermetures":[{"du":"2026-12-24T17:00:00+01:00","au":"2026-12-26T00:00:00+01:00"}],"pas":30,"apercuToujoursOuvert":false,"stripePk":"pk_live_51TGJl5GXvfVcUqOfrLH92HlozqZKp5qhxjL6cDiJT8IAjmNpJlvgjxOFoe4ArCyRa1wDizSZ4v64oGzmigt6uwLv00VxR4UvEQ"};
+  window.NIKKIE = {"racine":"../","horaires":[[[720,870],[1125,1320]],[[720,870],[1125,1320]],[[720,870],[1125,1320]],[],[[720,870],[1125,1320]],[[720,870],[1125,1320]],[[720,870],[1125,1320]]],"tel":"07 50 65 01 24","paiement":"stripe","carteMinimum":30,"livraison":{"depuis":"2026-12-20T20:00:00+01:00","suspendue":false,"minimum":30,"delaiMin":45,"joursSans":[1],"servicesSans":[[0,"midi"]],"cheminRural":"Béziers – chemin rural","cheminsZone1":[1,2,3,12,13,18,19,21,22,29,31,53,93,94,96,100,101,102,103,104,105,106,114,123,136,137,145,156],"zones":[{"z":1,"prix":3,"lieux":["Béziers"]},{"z":2,"prix":3,"lieux":["Béziers – Montimas","Boujan","Corneilhan","Lignan","Maraussan","Sauvian","Villeneuve-lès-Béziers"]},{"z":3,"prix":6,"lieux":["Béziers – Golf","Bassan","Cers","Colombiers","Lespignan","Lieuran","Maureilhan","Montady","Pailhès","Sérignan"]},{"z":4,"prix":9,"lieux":["Thézan-lès-Béziers","Cazouls","Coulobres","Espondeilhan","Murviel","Poilhès","Portiragnes","Puimisson","Puissalicon","Servian","Saint-Geniès","Valras","Vendres"]},{"z":5,"prix":12,"lieux":["Alignan","Abeilhan","Autignac","Bessan","Capestang","Cazedarnes","Cessenon","Magalas","Montblanc","Nissan","Portiragnes-Plage","Pouzolles","Puisserguier","Saint-Thibéry","Vias"]},{"z":6,"prix":18,"speciale":true,"lieux":["Agde","Aumes","Cap-d’Agde","Caux","Creissan","Cruzy","Cuxac-d’Aude","Florensac","Gabian","Laurens","Marseillan","Narbonne","Neffiès","Pézenas","Quarante","Roujan","Saint-Chinian"]},{"z":7,"prix":26,"speciale":true,"lieux":["Aspiran","Barau","Bédarieux","Berlou","Carrières","Ginestas","Hérépian","Lamalou","Montagnac","Pinet","Roquebrun","Vieussan"]}]},"retrait":{"delaiMin":45},"ouvertureCommandes":600,"fermetures":[{"du":"2026-12-24T17:00:00+01:00","au":"2026-12-26T00:00:00+01:00"}],"carteCourte":{"annonceDes":"2026-12-28T00:00:00+01:00","du":"2026-12-31T00:00:00+01:00","au":"2027-01-01T00:00:00+01:00","plats":["nikkie-salmon","duo-box","nikki-box","guacamole","chicken-barbecue","chicken-balls","edamame","soupe-miso","soupe-miso-saumon","salade-chou","salade-chou-crevettes","salade-wakame","riz-nature","riz-vinaigre"],"refus":"Pour le réveillon, la carte est réduite à la Nikki Box, la Duo Box, le Nikkie Salmon et aux accompagnements.","avant":"<b>Jeudi 31 décembre, carte courte :</b> Nikki Box, Duo Box, Nikkie Salmon et accompagnements, pour servir à chacun du frais préparé à la minute.","jour":"<b>Carte courte pour le réveillon.</b> Face à la forte demande, moins de recettes pour servir à chacun du frais, fait à la minute.","titre":"Pour le réveillon, on va à l’essentiel","texte":"Vous êtes très nombreux à commander aujourd’hui, merci ! Plutôt que de préparer vos sushis à l’avance, nous avons choisi de réduire la carte : la Nikki Box, la Duo Box, le Nikkie Salmon et tous nos accompagnements. Moins de recettes, mais du poisson frais et des rouleaux préparés à la minute pour tout le monde. La carte complète revient juste après.","signature":"Belle fin d’année, toute l’équipe de Nikkie Sushi"},"pas":30,"apercuToujoursOuvert":false,"stripePk":"pk_live_51TGJl5GXvfVcUqOfrLH92HlozqZKp5qhxjL6cDiJT8IAjmNpJlvgjxOFoe4ArCyRa1wDizSZ4v64oGzmigt6uwLv00VxR4UvEQ"};
 </script>
 <script src="../mesure.js" defer></script>
-<script src="../assets/site.js?v=40" defer></script>
-<script src="../assets/commande.js?v=40" defer></script>
+<script src="../assets/site.js?v=41" defer></script>
+<script src="../assets/commande.js?v=41" defer></script>
 </body>
 </html>
