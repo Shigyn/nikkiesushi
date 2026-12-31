@@ -343,12 +343,16 @@
         g.liste.map(function (t) { return '<option value="' + gi + '|' + t + '">' + esc(g.nom) + ', entre ' + H.hm(t) + ' et ' + H.hm(t + LARGEUR) + '</option>'; }).join('') + '</optgroup>';
     }).join('');
   }
+  // `depuis` plus tard que ce soir : pas de livraison de la journee (31/12), on passe a emporter.
+  function sansLivAujourdhui() { var f = new Date(); f.setHours(24, 0, 0, 0); return !!CFG.livraison.depuis && Date.parse(CFG.livraison.depuis) >= f.getTime(); }
   function rendreInfos() {
-    titre.textContent = SANS_LIV ? 'À emporter' : 'Livraison ou à emporter';
+    var PAS_LIV = !SANS_LIV && sansLivAujourdhui();
+    if (PAS_LIV && etat.infos.mode !== 'retrait') { etat.infos.mode = 'retrait'; garder(); if (sansAlcool()) { toast('Bières et vin retirés : ils ne sont pas vendus à emporter.'); majBarre(); } }
+    titre.textContent = SANS_LIV || PAS_LIV ? 'À emporter' : 'Livraison ou à emporter';
     var i = etat.infos, groupes = creneaux(i.mode);
     var options = optionsCreneaux(groupes);
     corps.innerHTML = '<form class="form" data-form novalidate>' +
-      (SANS_LIV ? '<p class="note-delai">La livraison est suspendue quelques jours, le temps de la mettre à jour.</p>' : '<div class="segment" role="radiogroup" aria-label="Mode">' +
+      (SANS_LIV ? '<p class="note-delai">La livraison est suspendue quelques jours, le temps de la mettre à jour.</p>' : PAS_LIV ? '<p class="note-delai">Pas de livraison aujourd’hui : commande à emporter uniquement.</p>' : '<div class="segment" role="radiogroup" aria-label="Mode">' +
       '<label><input type="radio" name="mode" value="livraison"' + (i.mode === 'livraison' ? ' checked' : '') + '><span>' + ICO.scooter + 'Livraison</span></label>' +
       '<label><input type="radio" name="mode" value="retrait"' + (i.mode === 'retrait' ? ' checked' : '') + '><span>' + ICO.sac + 'À emporter</span></label></div>') +
       '<label class="champ"><span>Votre créneau</span><select name="creneau" required>' + options + '</select></label>' +

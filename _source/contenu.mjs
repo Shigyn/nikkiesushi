@@ -62,7 +62,8 @@ export const COMMANDE = {
   // Beziers : chemins ruraux de la liste `cheminsZone1` en zone 1, les autres en zone 2.
   livraison: {
     // Pas de livraison avant cette heure (parade de Noel, 20/12). Passee, elle n'a plus d'effet.
-    depuis: '2026-12-20T20:00:00+01:00',
+    // 31/12 (Nicolas, 13 h 30) : aucune livraison de la journee ; reprise automatique a minuit.
+    depuis: '2027-01-01T00:00:00+01:00',
     suspendue: false, minimum: 30, delaiMin: 45, joursSans: [1], servicesSans: [[0, 'midi']],
     cheminRural: 'Béziers – chemin rural',
     cheminsZone1: [1, 2, 3, 12, 13, 18, 19, 21, 22, 29, 31, 53, 93, 94, 96, 100, 101, 102, 103, 104, 105, 106, 114, 123, 136, 137, 145, 156],
@@ -89,7 +90,7 @@ export const COMMANDE = {
     plats: ['nikkie-salmon', 'duo-box', 'nikki-box'], categories: ['entrees'],
     refus: 'Pour le réveillon, la carte est réduite à la Nikki Box, la Duo Box, le Nikkie Salmon et aux accompagnements.',
     avant: '<b>Jeudi 31 décembre, midi et soir, carte réduite.</b> En raison d’un très grand nombre de commandes, seuls nos trois plateaux (Nikki Box, Duo Box, Nikkie Salmon) et les accompagnements sont disponibles. Merci de votre compréhension !',
-    jour: '<b>Aujourd’hui, midi et soir, carte réduite.</b> En raison d’un très grand nombre de commandes, seuls nos trois plateaux (Nikki Box, Duo Box, Nikkie Salmon) et les accompagnements sont disponibles. Merci de votre compréhension !',
+    jour: '<b>Aujourd’hui, pas de livraison : à emporter uniquement, carte réduite.</b> En raison d’un très grand nombre de commandes, seuls nos trois plateaux (Nikki Box, Duo Box, Nikkie Salmon) et les accompagnements sont disponibles. Merci de votre compréhension !',
     titre: 'Pour le réveillon, on va à l’essentiel',
     texte: 'Vous êtes très nombreux à commander aujourd’hui, merci ! En raison de ces fortes commandes, la carte est réduite toute la journée, midi et soir : la Nikki Box, la Duo Box, le Nikkie Salmon et tous nos accompagnements. Moins de recettes, mais du poisson frais et des rouleaux préparés à la minute pour tout le monde. La carte complète revient juste après.',
     signature: 'Belle fin d’année, toute l’équipe de Nikkie Sushi',

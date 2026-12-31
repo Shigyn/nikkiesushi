@@ -245,7 +245,7 @@ ${chemin === '' ? '' : `  <div class="cadre pied-bas"><span>${PAGES_SEO.map((p) 
 </script>
 <script src="${r}mesure.js" defer></script>
 <script src="${r}assets/site.js?v=${V}" defer></script>
-<script src="${r}assets/commande.js?v=${V}" defer></script>
+<script src="${r}assets/commande.js?v=${V}b" defer></script>
 </body>
 </html>
 `;
